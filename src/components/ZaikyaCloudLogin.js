@@ -16,30 +16,32 @@ export default function ZaikyaCloudLogin() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    try {
-      const res = await fetch("http://localhost:5000/api/auth/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          ...formData,
-          userType: "cloud_kitchen"
-        }),
-      });
 
-      const data = await res.json();
+    // Temporary login data for testing
+    const tempUsers = {
+      "chef@test.com": { password: "123456", name: "Chef Kumar", kitchen: "Spice Garden" },
+      "kitchen@test.com": { password: "123456", name: "Kitchen Owner", kitchen: "Green Bowl" }
+    };
 
-      if (data.token) {
-        localStorage.setItem("token", data.token);
-        localStorage.setItem("userType", "cloud_kitchen");
-        navigate("/zaikyacloud");
-      } else {
-        alert("Login failed: " + data.message);
-      }
-    } catch (error) {
-      console.error("Login error:", error);
-      alert("Something went wrong. Please try again.");
+    if (tempUsers[formData.email] && tempUsers[formData.email].password === formData.password) {
+      // Mock successful login
+      const userData = {
+        token: "mock-token-" + Date.now(),
+        user: {
+          id: "user123",
+          email: formData.email,
+          name: tempUsers[formData.email].name,
+          userType: "cloud_kitchen",
+          kitchenName: tempUsers[formData.email].kitchen
+        }
+      };
+
+      localStorage.setItem("token", userData.token);
+      localStorage.setItem("userType", "cloud_kitchen");
+      localStorage.setItem("user", JSON.stringify(userData.user));
+      navigate("/zaikyacloud");
+    } else {
+      alert("Invalid credentials. Try:\nEmail: chef@test.com or kitchen@test.com\nPassword: 123456");
     }
   };
 
