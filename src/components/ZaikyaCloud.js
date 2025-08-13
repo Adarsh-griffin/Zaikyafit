@@ -502,7 +502,8 @@ export default function ZaikyaCloud() {
     { id: "dashboard", label: "Dashboard" },
     { id: "orders", label: "Orders" },
     { id: "menu", label: "Menu" },
-    { id: "nearby", label: "Chef Requests" }
+    { id: "nearby", label: "Chef Requests" },
+    { id: "health", label: "Health & BMI" }
   ];
 
   return (
