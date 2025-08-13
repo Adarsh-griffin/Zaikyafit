@@ -208,6 +208,36 @@ export default function LoginPage() {
                 Login
               </button>
             </form>
+
+            {/* Get Started Section */}
+            <div className="mt-8 p-6 bg-white bg-opacity-20 rounded-xl backdrop-blur-sm border border-orange-200">
+              <div className="text-center">
+                <h3 className="text-lg font-semibold text-gray-800 mb-2">Want to try first?</h3>
+                <p className="text-gray-600 mb-4 text-sm">
+                  Explore recipes and features without creating an account
+                </p>
+                <button
+                  onClick={handleGetStarted}
+                  className="w-full bg-white text-orange-500 px-6 py-3 rounded-full shadow-md hover:bg-gray-50 transition font-semibold border border-orange-300"
+                  data-testid="get-started-button"
+                >
+                  🚀 Get Started (No Signup Required)
+                </button>
+              </div>
+            </div>
+
+            {/* Signup Link */}
+            <div className="mt-6">
+              <p className="text-gray-600">
+                Don't have an account?{" "}
+                <span
+                  onClick={() => navigate("/signup")}
+                  className="text-orange-500 hover:text-orange-600 cursor-pointer font-semibold"
+                >
+                  Create one here
+                </span>
+              </p>
+            </div>
           </div>
         </div>
       </div>
