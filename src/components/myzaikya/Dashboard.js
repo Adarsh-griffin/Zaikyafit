@@ -2,9 +2,10 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link } from "react-router-dom";
 import axios from 'axios';
 import { motion } from 'framer-motion';
-import { UserCircle, Camera, CameraOff, Loader2 } from 'lucide-react';
+import { UserCircle, Camera, CameraOff, Loader2, Heart } from 'lucide-react';
 import { useNavigate } from "react-router-dom";
 import BackButton from '../BackButton';
+import OrderComponent from './OrderComponent';
 import mainBg from "../../assests/main-bg.png";
 import bgimg2 from "../../assests/bgimg2.jpg";
 import bgimg3 from "../../assests/bgimg3.jpg";
@@ -475,6 +476,23 @@ const Dashboard = () => {
   const saveGuestData = () => {
     if (isGuestMode) {
       localStorage.setItem('guestData', JSON.stringify(guestData));
+    }
+  };
+
+  // Add to favorites (guest or user)
+  const addToFavorites = (recipe) => {
+    if (isGuestMode) {
+      const updatedGuestData = {
+        ...guestData,
+        favorites: [...guestData.favorites, recipe]
+      };
+      setGuestData(updatedGuestData);
+      localStorage.setItem('guestData', JSON.stringify(updatedGuestData));
+    } else {
+      // Handle logged-in user favorites
+      const existingFavorites = JSON.parse(localStorage.getItem('userFavorites')) || [];
+      const updatedFavorites = [...existingFavorites, recipe];
+      localStorage.setItem('userFavorites', JSON.stringify(updatedFavorites));
     }
   };
 
