@@ -16,30 +16,32 @@ export default function ZaikyaDeliverLogin() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    try {
-      const res = await fetch("http://localhost:5000/api/auth/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          ...formData,
-          userType: "delivery_partner"
-        }),
-      });
 
-      const data = await res.json();
+    // Temporary login data for testing
+    const tempUsers = {
+      "rider@test.com": { password: "123456", name: "Raj Kumar", vehicle: "Bike" },
+      "deliver@test.com": { password: "123456", name: "Arjun Singh", vehicle: "Scooter" }
+    };
 
-      if (data.token) {
-        localStorage.setItem("token", data.token);
-        localStorage.setItem("userType", "delivery_partner");
-        navigate("/zaikyadeliver");
-      } else {
-        alert("Login failed: " + data.message);
-      }
-    } catch (error) {
-      console.error("Login error:", error);
-      alert("Something went wrong. Please try again.");
+    if (tempUsers[formData.email] && tempUsers[formData.email].password === formData.password) {
+      // Mock successful login
+      const userData = {
+        token: "mock-token-" + Date.now(),
+        user: {
+          id: "user123",
+          email: formData.email,
+          name: tempUsers[formData.email].name,
+          userType: "delivery_partner",
+          vehicle: tempUsers[formData.email].vehicle
+        }
+      };
+
+      localStorage.setItem("token", userData.token);
+      localStorage.setItem("userType", "delivery_partner");
+      localStorage.setItem("user", JSON.stringify(userData.user));
+      navigate("/zaikyadeliver");
+    } else {
+      alert("Invalid credentials. Try:\nEmail: rider@test.com or deliver@test.com\nPassword: 123456");
     }
   };
 
