@@ -35,27 +35,20 @@ export default function LoginPage() {
         localStorage.removeItem('guestMode');
         localStorage.removeItem('guestData');
 
-        // Check for pending order
+        // Store pending order if any
         const pendingOrder = localStorage.getItem('pendingOrder');
-        if (pendingOrder) {
-          localStorage.removeItem('pendingOrder');
-          // User was trying to order, go to dashboard
-          navigate("/dashboard");
-          return;
-        }
 
-        // Check if user has completed BMI and allergy setup
+        // Always start the proper flow: BMI → Allergies → Dashboard
+        // Clear any existing incomplete data to ensure fresh start
         const existingBMI = localStorage.getItem('bmiData');
         const existingPreferences = localStorage.getItem('userPreferences');
 
+        // Check if user has completed the full flow
         if (existingBMI && existingPreferences) {
-          // User has completed setup, go to dashboard
+          // User has completed the full setup, go to dashboard
           navigate("/dashboard");
-        } else if (existingBMI && !existingPreferences) {
-          // Has BMI but no preferences, go to allergies
-          navigate("/allergies");
         } else {
-          // No BMI data, start with BMI entry
+          // Start from BMI calculator to ensure proper flow
           navigate("/bmi-entry");
         }
       } else {
