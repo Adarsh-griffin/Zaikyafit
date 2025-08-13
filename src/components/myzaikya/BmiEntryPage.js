@@ -186,7 +186,7 @@ export default function BmiEntryPage() {
                 onClick={AllergyPage}
                 className="bg-gradient-to-r from-orange-400 to-orange-500 text-white px-6 py-3 rounded-full shadow-md hover:from-orange-500 hover:to-orange-600 transition"
               >
-                Get Recipes
+                Next: Set Preferences
               </button>
             </div>
           ) : (
