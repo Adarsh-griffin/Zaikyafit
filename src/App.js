@@ -11,6 +11,10 @@ import ZaikyaDeliverSignup from "./components/ZaikyaDeliverSignup";
 import ZaikyaCloud from "./components/ZaikyaCloud";
 import ZaikyaDeliver from "./components/ZaikyaDeliver";
 
+// Service-specific BMI calculators
+import ZaikyaCloudBMI from "./components/ZaikyaCloudBMI";
+import ZaikyaDeliverBMI from "./components/ZaikyaDeliverBMI";
+
 // Existing components (keep original MyZaikya functionality)
 import MainPage from "./components/MainPage";
 import WhatWeOffer from "./components/WhatWeOffer";
