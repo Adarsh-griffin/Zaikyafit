@@ -4,6 +4,7 @@ import zaikyafit from "../assests/zaikyafittext.png";
 import mainBg from "../assests/main-bg.png";
 import animation from "../assests/Animation - 1744640068591.gif";
 import bgimg2 from "../assests/bgimg2.jpg";
+import BackButton from './BackButton';
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -104,6 +105,11 @@ export default function LoginPage() {
 
         {/* Right Content */}
         <div className="relative z-10 flex flex-col px-16 py-10 bg-[#fef3e7] h-full">
+          {/* Back Button */}
+          <div className="mb-4">
+            <BackButton />
+          </div>
+
           {/* Header */}
           <div className="flex justify-between items-center mb-6">
             <img
