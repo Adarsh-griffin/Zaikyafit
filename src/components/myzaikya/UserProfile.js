@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import bgimg3 from "../assests/bgimg3.jpg";
-import mainBg from "../assests/main-bg.png";
-import BackButton from './BackButton';
+import bgimg3 from "../../assests/bgimg3.jpg";
+import mainBg from "../../assests/main-bg.png";
+import BackButton from '../BackButton';
 
 export default function UserProfile() {
   const navigate = useNavigate();
