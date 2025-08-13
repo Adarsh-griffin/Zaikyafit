@@ -98,12 +98,12 @@ const Dashboard = () => {
         allergies: preferences.intolerances || [],
         diet: preferences.diet || '',
         calorieSplit: bmiData.calorieSplit || preferences.calorieSplit || {
-          breakfast: 0,
-          lunch: 0,
-          dinner: 0,
-          snacks: 0
+          breakfast: isGuestMode ? 500 : 0,
+          lunch: isGuestMode ? 700 : 0,
+          dinner: isGuestMode ? 600 : 0,
+          snacks: isGuestMode ? 200 : 0
         },
-        dailyCalories: bmiData.dailyCalories || preferences.dailyCalories || 2000
+        dailyCalories: bmiData.dailyCalories || preferences.dailyCalories || (isGuestMode ? 2000 : 2000)
       };
 
       setUserData(newUserData);
@@ -116,7 +116,7 @@ const Dashboard = () => {
     loadUserData();
     window.addEventListener('storage', loadUserData);
     return () => window.removeEventListener('storage', loadUserData);
-  }, [mealType]);
+  }, [mealType, isGuestMode]);
 
   // Update calorie target when meal type changes
   useEffect(() => {
