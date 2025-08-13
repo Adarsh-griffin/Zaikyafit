@@ -4,6 +4,7 @@ import axios from 'axios';
 import { motion } from 'framer-motion';
 import { UserCircle, Camera, CameraOff, Loader2 } from 'lucide-react';
 import { useNavigate } from "react-router-dom";
+import BackButton from './BackButton';
 import mainBg from "../assests/main-bg.png";
 import bgimg2 from "../assests/bgimg2.jpg";
 import bgimg3 from "../assests/bgimg3.jpg";
@@ -422,6 +423,11 @@ const Dashboard = () => {
   return (
     <div className="min-h-screen flex flex-col items-center px-4 py-8 font-sans"
       style={{ backgroundImage: `url(${mainBg})`, backgroundSize: "cover" }}>
+
+      {/* Back Button */}
+      <div className="w-full max-w-7xl mx-auto mb-4">
+        <BackButton />
+      </div>
 
       {/* Navigation Bar */}
       <div className="w-full max-w-7xl mx-auto mb-6">
