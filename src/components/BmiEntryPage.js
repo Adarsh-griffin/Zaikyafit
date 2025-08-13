@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import BackButton from './BackButton';
 
 import mainBg from "../assests/main-bg.png";
 import animation from "../assests/Animation - 1744640068591.gif";
@@ -200,6 +201,9 @@ export default function BmiEntryPage() {
         <div className="relative z-10 flex flex-col px-8 md:px-16 py-10 bg-[#fef3e7] max-h-screen overflow-hidden">
           {/* Sticky Top Bar */}
           <div className="sticky top-0 z-20 bg-[#fef3e7] py-4">
+            <div className="mb-4">
+              <BackButton />
+            </div>
             <div className="flex justify-between items-center mb-8">
               <div className="flex gap-4 md:gap-10 text-sm md:text-base font-bold flex-wrap">
                 <span
