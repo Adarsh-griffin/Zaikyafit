@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { UserCircle, Camera, CameraOff, Loader2 } from 'lucide-react';
+import BackButton from './BackButton';
 import { 
   ChefHat, 
   ShoppingBag, 
@@ -509,6 +510,11 @@ export default function ZaikyaCloud() {
   return (
     <div className="min-h-screen flex flex-col items-center px-4 py-8 font-sans"
       style={{ backgroundImage: `url(${mainBg})`, backgroundSize: "cover" }}>
+
+      {/* Back Button */}
+      <div className="w-full max-w-7xl mx-auto mb-4">
+        <BackButton />
+      </div>
 
       {/* Navigation Bar */}
       <div className="w-full max-w-7xl mx-auto mb-6">
