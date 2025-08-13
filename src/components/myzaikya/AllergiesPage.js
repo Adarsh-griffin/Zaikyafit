@@ -386,6 +386,17 @@ export default function AllergiesPage() {
             <h1 className="text-3xl md:text-4xl font-serif text-orange-500">
               Your Dietary Preferences
             </h1>
+            {isGuestMode && (
+              <div className="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                <div className="flex items-center gap-2 mb-2">
+                  <span className="text-blue-600">🎆</span>
+                  <span className="text-blue-800 font-semibold">Guest Mode - Final Step</span>
+                </div>
+                <p className="text-blue-700 text-sm">
+                  Set your dietary preferences to get personalized recipes. This data will be saved locally.
+                </p>
+              </div>
+            )}
           </div>
 
           <div 
