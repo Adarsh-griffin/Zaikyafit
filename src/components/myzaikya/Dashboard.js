@@ -567,7 +567,7 @@ const Dashboard = () => {
               className="bg-[#2f2f2f] text-white px-6 py-1 text-lg rounded-full hover:bg-black transition font-medium"
               data-testid="logout-button"
             >
-              Logout
+              {isGuestMode ? 'End Session' : 'Logout'}
             </button>
           </div>
         </div>
@@ -593,6 +593,23 @@ const Dashboard = () => {
             {/* Search Input */}
             <div>
               <label className="block text-lg font-semibold text-gray-700 mb-2">Search Ingredients</label>
+              {isGuestMode && (
+                <div className="mb-4 p-4 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl" data-testid="guest-notice">
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className="text-blue-600 text-lg">🎆</span>
+                    <h4 className="text-blue-800 font-semibold">Guest Mode Active</h4>
+                  </div>
+                  <p className="text-blue-700 text-sm mb-3">
+                    You're exploring MyZaikya! Your BMI and allergy data is saved locally for recipe generation.
+                  </p>
+                  <button
+                    onClick={() => navigate('/signup')}
+                    className="w-full bg-blue-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-600 transition"
+                  >
+                    Create Account to Save Data Permanently
+                  </button>
+                </div>
+              )}
 
               <div className="relative flex items-center">
                 {/* Camera Button */}
