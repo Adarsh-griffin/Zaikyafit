@@ -31,20 +31,19 @@ export default function LoginPage() {
       if (data.token) {
         localStorage.setItem("token", data.token);
 
-        // Fetch profile if exists
-        if (data.hasProfileData) {
-          const profileRes = await fetch("http://localhost:5000/api/auth/profile", {
-            method: "GET",
-            headers: {
-              Authorization: `Bearer ${data.token}`,
-            },
-          });
+        // Check if user has completed BMI and allergy setup
+        const existingBMI = localStorage.getItem('bmiData');
+        const existingPreferences = localStorage.getItem('userPreferences');
 
-          const profileData = await profileRes.json();
-          localStorage.setItem("userProfile", JSON.stringify(profileData));
+        if (existingBMI && existingPreferences) {
+          // User has completed setup, go to dashboard
           navigate("/dashboard");
+        } else if (existingBMI && !existingPreferences) {
+          // Has BMI but no preferences, go to allergies
+          navigate("/allergies");
         } else {
-          navigate("/bmiepg1");
+          // No BMI data, start with BMI entry
+          navigate("/bmi-entry");
         }
       } else {
         alert("Login failed: " + data.msg);
