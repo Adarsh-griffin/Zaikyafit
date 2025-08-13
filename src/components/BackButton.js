@@ -42,7 +42,8 @@ const BackButton = ({ customPath = null, className = "" }) => {
     } else if (currentPath === "/MainPage") {
       navigate("/");
     } else if (currentPath === "/dashboard") {
-      navigate("/allergies");
+      // Dashboard can't go back in the enforced flow
+      navigate("/dashboard");
     } else if (currentPath === "/allergies") {
       navigate("/bmi-entry");
     } else if (currentPath === "/bmi-entry") {
