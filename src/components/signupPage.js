@@ -36,7 +36,7 @@ export default function SignupPage() {
     });
     const data = await res.json();
     if (data.msg === "User created successfully") {
-      navigate("/bmiepg1"); // Redirect to BMI page after successful signup
+      navigate("/bmi-entry"); // Redirect to BMI page after successful signup
     } else {
       alert("Signup failed, please try again.");
     }
