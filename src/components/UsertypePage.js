@@ -64,7 +64,7 @@ export default function UsertypePage() {
           <img
             src={img3}
             alt="MyZaikya"
-            onClick={() => navigate("/dashboard")}
+            onClick={() => navigate("/login")}
             className="w-32 h-32 md:w-40 md:h-40 object-cover cursor-pointer
                        shadow-lg transition-transform duration-300 hover:scale-110
                        rounded-3xl mx-auto"
