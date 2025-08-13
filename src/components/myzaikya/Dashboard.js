@@ -14,15 +14,6 @@ import zaikyafittext from "../../assests/zaikyafittext.png";
 
 
 const Dashboard = () => {
-  // Guest mode state
-  const [isGuestMode, setIsGuestMode] = useState(false);
-  const [guestData, setGuestData] = useState({
-    name: 'Guest User',
-    preferences: [],
-    favorites: [],
-    recentRecipes: []
-  });
-
   // State declarations
   const [allIngredients, setAllIngredients] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
@@ -80,22 +71,6 @@ const Dashboard = () => {
   // Load user data from localStorage
   useEffect(() => {
     const loadUserData = () => {
-      if (isGuestMode) {
-        // Guest mode - use default values
-        const newUserData = {
-          allergies: [],
-          diet: '',
-          calorieSplit: { breakfast: 500, lunch: 700, dinner: 600, snacks: 200 },
-          dailyCalories: 2000
-        };
-        setUserData(newUserData);
-        if (mealType) {
-          updateCalorieTarget(mealType, newUserData);
-        }
-        return;
-      }
-
-      // Regular user mode
       const preferences = JSON.parse(localStorage.getItem('userPreferences')) || {};
       const bmiData = JSON.parse(localStorage.getItem('bmiData')) || {};
 
@@ -121,7 +96,7 @@ const Dashboard = () => {
     loadUserData();
     window.addEventListener('storage', loadUserData);
     return () => window.removeEventListener('storage', loadUserData);
-  }, [isGuestMode, mealType]);
+  }, [mealType]);
 
   // Update calorie target when meal type changes
   useEffect(() => {
