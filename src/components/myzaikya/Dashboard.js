@@ -502,7 +502,7 @@ const Dashboard = () => {
               className="bg-[#2f2f2f] text-white px-6 py-1 text-lg rounded-full hover:bg-black transition font-medium"
               data-testid="logout-button"
             >
-              {isGuestMode ? 'Login' : 'Logout'}
+              Logout
             </button>
           </div>
         </div>
@@ -528,13 +528,6 @@ const Dashboard = () => {
             {/* Search Input */}
             <div>
               <label className="block text-lg font-semibold text-gray-700 mb-2">Search Ingredients</label>
-              {isGuestMode && (
-                <div className="mb-4 p-3 bg-orange-50 border border-orange-200 rounded-lg" data-testid="guest-notice">
-                  <p className="text-sm text-orange-800">
-                    👋 Welcome! You're browsing as a guest. <button onClick={() => navigate('/login')} className="text-orange-600 underline font-medium">Login</button> for personalized features.
-                  </p>
-                </div>
-              )}
 
               <div className="relative flex items-center">
                 {/* Camera Button */}
