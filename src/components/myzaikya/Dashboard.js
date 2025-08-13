@@ -464,24 +464,69 @@ const Dashboard = () => {
     console.log("STEPS",recipes?.[0]?.steps)
   },[recipes])
 
+  // Guest login prompt function
+  const promptLoginForAdvancedFeatures = (action) => {
+    if (isGuestMode) {
+      const shouldLogin = window.confirm(`To ${action}, please create an account. Would you like to sign up now?`);
+      if (shouldLogin) {
+        // Save current state for after login
+        const currentState = {
+          selectedIngredients,
+          recipes,
+          userData
+        };
+        localStorage.setItem('guestStateBeforeLogin', JSON.stringify(currentState));
+        navigate('/signup');
+      }
+      return false;
+    }
+    return true;
+  };
+
   // Add to favorites
   const addToFavorites = (recipe) => {
-    const existingFavorites = JSON.parse(localStorage.getItem('userFavorites')) || [];
-    const updatedFavorites = [...existingFavorites, recipe];
-    localStorage.setItem('userFavorites', JSON.stringify(updatedFavorites));
+    if (isGuestMode) {
+      const guestFavorites = JSON.parse(localStorage.getItem('guestFavorites')) || [];
+      const updatedFavorites = [...guestFavorites, recipe];
+      localStorage.setItem('guestFavorites', JSON.stringify(updatedFavorites));
+
+      // Update guest data
+      const updatedGuestData = {
+        ...guestData,
+        favorites: updatedFavorites
+      };
+      setGuestData(updatedGuestData);
+      localStorage.setItem('guestData', JSON.stringify(updatedGuestData));
+    } else {
+      const existingFavorites = JSON.parse(localStorage.getItem('userFavorites')) || [];
+      const updatedFavorites = [...existingFavorites, recipe];
+      localStorage.setItem('userFavorites', JSON.stringify(updatedFavorites));
+    }
   };
 
   // Navigation functions
   const UserPreferencesPage = () => {
-    navigate("/user-profile");
+    if (isGuestMode) {
+      promptLoginForAdvancedFeatures('access your profile');
+    } else {
+      navigate("/user-profile");
+    }
   };
 
   const handleLogout = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('bmiData');
-    localStorage.removeItem('userPreferences');
-    localStorage.removeItem('userFavorites');
-    navigate("/login");
+    if (isGuestMode) {
+      // For guests, clear guest data and return to login
+      localStorage.removeItem('guestMode');
+      localStorage.removeItem('guestData');
+      localStorage.removeItem('guestFavorites');
+      navigate("/login");
+    } else {
+      localStorage.removeItem('token');
+      localStorage.removeItem('bmiData');
+      localStorage.removeItem('userPreferences');
+      localStorage.removeItem('userFavorites');
+      navigate("/login");
+    }
   };
 
   return (
