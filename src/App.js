@@ -40,11 +40,13 @@ export default function App() {
         <Route path="/zaikyacloud" element={<ZaikyaCloud />} />
         <Route path="/zaikyacloud/login" element={<ZaikyaCloudLogin />} />
         <Route path="/zaikyacloud/signup" element={<ZaikyaCloudSignup />} />
-        
+        <Route path="/zaikyacloud/bmi" element={<ZaikyaCloudBMI />} />
+
         {/* ZaikyaDeliver routes */}
         <Route path="/zaikyadeliver" element={<ZaikyaDeliver />} />
         <Route path="/zaikyadeliver/login" element={<ZaikyaDeliverLogin />} />
         <Route path="/zaikyadeliver/signup" element={<ZaikyaDeliverSignup />} />
+        <Route path="/zaikyadeliver/bmi" element={<ZaikyaDeliverBMI />} />
         
         {/* Original MyZaikya routes - keep unchanged */}
         <Route path="/MainPage" element={<MainPage />} />
