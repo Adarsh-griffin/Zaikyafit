@@ -20,6 +20,10 @@ const BackButton = ({ customPath = null, className = "" }) => {
         navigate("/");
       } else if (currentPath === "/zaikyacloud/bmi") {
         navigate("/zaikyacloud");
+      } else if (currentPath === "/zaikyacloud/profile") {
+        navigate("/zaikyacloud");
+      } else if (currentPath === "/zaikyacloud") {
+        navigate("/");
       } else {
         navigate("/");
       }
@@ -28,6 +32,10 @@ const BackButton = ({ customPath = null, className = "" }) => {
         navigate("/");
       } else if (currentPath === "/zaikyadeliver/bmi") {
         navigate("/zaikyadeliver");
+      } else if (currentPath === "/zaikyadeliver/profile") {
+        navigate("/zaikyadeliver");
+      } else if (currentPath === "/zaikyadeliver") {
+        navigate("/");
       } else {
         navigate("/");
       }
@@ -38,20 +46,15 @@ const BackButton = ({ customPath = null, className = "" }) => {
     } else if (currentPath === "/allergies") {
       navigate("/bmi-entry");
     } else if (currentPath === "/bmi-entry") {
-      navigate("/what-we-offer");
+      navigate("/login");
     } else if (currentPath === "/what-we-offer") {
       navigate("/");
     } else if (currentPath === "/login" || currentPath === "/signup") {
       navigate("/");
     } else if (currentPath === "/user-profile" || currentPath === "/UserProfile") {
-      // Check if coming from a service page
-      if (document.referrer.includes("/zaikyacloud")) {
-        navigate("/zaikyacloud");
-      } else if (document.referrer.includes("/zaikyadeliver")) {
-        navigate("/zaikyadeliver");
-      } else {
-        navigate("/dashboard");
-      }
+      navigate("/dashboard");
+    } else if (currentPath === "/MainPage") {
+      navigate("/login");
     } else {
       // Default fallback - try browser back, or go to home
       if (window.history.length > 1) {
