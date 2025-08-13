@@ -3,12 +3,11 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { UserCircle, Calculator, ArrowRight, Activity } from 'lucide-react';
 import { useNavigate } from "react-router-dom";
-import BackButton from './BackButton';
-
-import mainBg from "../assests/main-bg.png";
-import bgimg2 from "../assests/bgimg2.jpg";
-import bgimg3 from "../assests/bgimg3.jpg";
-import zaikyafittext from "../assests/zaikyafittext.png";
+import BackButton from '../BackButton';
+import mainBg from "../../assests/main-bg.png";
+import bgimg2 from "../../assests/bgimg2.jpg";
+import bgimg3 from "../../assests/bgimg3.jpg";
+import zaikyafittext from "../../assests/zaikyafittext.png";
 
 export default function ZaikyaDeliverBMI() {
   const navigate = useNavigate();
