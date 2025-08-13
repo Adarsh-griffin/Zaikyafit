@@ -430,7 +430,8 @@ export default function ZaikyaDeliver() {
   const tabs = [
     { id: "dashboard", label: "Dashboard" },
     { id: "orders", label: "Nearby Orders" },
-    { id: "earnings", label: "Earnings" }
+    { id: "earnings", label: "Earnings" },
+    { id: "health", label: "Health & BMI" }
   ];
 
   return (
