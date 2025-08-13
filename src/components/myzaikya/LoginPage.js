@@ -64,6 +64,28 @@ export default function LoginPage() {
     navigate("/");
   };
 
+  const handleGetStarted = () => {
+    // Initialize guest mode
+    const guestData = {
+      id: 'guest_' + Date.now(),
+      name: 'Guest User',
+      startedAt: new Date().toISOString(),
+      isGuest: true
+    };
+
+    // Set guest mode flags
+    localStorage.setItem('guestMode', 'true');
+    localStorage.setItem('guestData', JSON.stringify(guestData));
+
+    // Clear any existing user data to start fresh
+    localStorage.removeItem('token');
+    localStorage.removeItem('bmiData');
+    localStorage.removeItem('userPreferences');
+
+    // Navigate to BMI entry for guest flow
+    navigate('/bmi-entry');
+  };
+
   return (
     <div
       className="min-h-screen flex items-center justify-center px-4"
