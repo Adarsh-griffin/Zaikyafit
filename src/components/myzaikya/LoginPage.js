@@ -1,10 +1,10 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import zaikyafit from "../assests/zaikyafittext.png";
-import mainBg from "../assests/main-bg.png";
-import animation from "../assests/Animation - 1744640068591.gif";
-import bgimg2 from "../assests/bgimg2.jpg";
-import BackButton from './BackButton';
+import zaikyafit from "../../assests/zaikyafittext.png";
+import mainBg from "../../assests/main-bg.png";
+import animation from "../../assests/Animation - 1744640068591.gif";
+import bgimg2 from "../../assests/bgimg2.jpg";
+import BackButton from '../BackButton';
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -30,6 +30,19 @@ export default function LoginPage() {
 
       if (data.token) {
         localStorage.setItem("token", data.token);
+
+        // Remove guest mode since user is now logged in
+        localStorage.removeItem('guestMode');
+        localStorage.removeItem('guestData');
+
+        // Check for pending order
+        const pendingOrder = localStorage.getItem('pendingOrder');
+        if (pendingOrder) {
+          localStorage.removeItem('pendingOrder');
+          // User was trying to order, go to dashboard
+          navigate("/dashboard");
+          return;
+        }
 
         // Check if user has completed BMI and allergy setup
         const existingBMI = localStorage.getItem('bmiData');
