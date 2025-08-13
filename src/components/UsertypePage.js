@@ -50,6 +50,7 @@ export default function UsertypePage() {
             className="w-32 h-32 md:w-40 md:h-40 object-cover cursor-pointer
                        shadow-lg transition-transform duration-300 hover:scale-110
                        rounded-3xl mx-auto"
+            data-testid="zaikyadeliver-selection"
           />
           <img
             src={img2}
@@ -58,6 +59,7 @@ export default function UsertypePage() {
             className="w-32 h-32 md:w-40 md:h-40 object-cover cursor-pointer
                        shadow-lg transition-transform duration-300 hover:scale-110
                        rounded-3xl mx-auto"
+            data-testid="zaikyacloud-selection"
           />
           <img
             src={img3}
