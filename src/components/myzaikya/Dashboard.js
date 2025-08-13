@@ -4,15 +4,24 @@ import axios from 'axios';
 import { motion } from 'framer-motion';
 import { UserCircle, Camera, CameraOff, Loader2 } from 'lucide-react';
 import { useNavigate } from "react-router-dom";
-import BackButton from './BackButton';
-import mainBg from "../assests/main-bg.png";
-import bgimg2 from "../assests/bgimg2.jpg";
-import bgimg3 from "../assests/bgimg3.jpg";
-import zaikyafittext from "../assests/zaikyafittext.png";
+import BackButton from '../BackButton';
+import mainBg from "../../assests/main-bg.png";
+import bgimg2 from "../../assests/bgimg2.jpg";
+import bgimg3 from "../../assests/bgimg3.jpg";
+import zaikyafittext from "../../assests/zaikyafittext.png";
 //import { refreshRecipe, addToFavorites, toggleStepCompletion } from '../utils/recipeFunctions';
 
 
 const Dashboard = () => {
+  // Guest mode state
+  const [isGuestMode, setIsGuestMode] = useState(false);
+  const [guestData, setGuestData] = useState({
+    name: 'Guest User',
+    preferences: [],
+    favorites: [],
+    recentRecipes: []
+  });
+
   // State declarations
   const [allIngredients, setAllIngredients] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
@@ -40,9 +49,43 @@ const Dashboard = () => {
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
 
+  // Check if user is logged in or guest mode
+  useEffect(() => {
+    const token = localStorage.getItem('token');
+    const guestMode = localStorage.getItem('guestMode');
+
+    if (!token && !guestMode) {
+      // First time visitor - enable guest mode
+      setIsGuestMode(true);
+      localStorage.setItem('guestMode', 'true');
+      localStorage.setItem('guestData', JSON.stringify(guestData));
+    } else if (guestMode && !token) {
+      // Returning guest user
+      setIsGuestMode(true);
+      const savedGuestData = JSON.parse(localStorage.getItem('guestData')) || guestData;
+      setGuestData(savedGuestData);
+    }
+  }, []);
+
   // Load user data from localStorage
   useEffect(() => {
     const loadUserData = () => {
+      if (isGuestMode) {
+        // Guest mode - use default values
+        const newUserData = {
+          allergies: [],
+          diet: '',
+          calorieSplit: { breakfast: 500, lunch: 700, dinner: 600, snacks: 200 },
+          dailyCalories: 2000
+        };
+        setUserData(newUserData);
+        if (mealType) {
+          updateCalorieTarget(mealType, newUserData);
+        }
+        return;
+      }
+
+      // Regular user mode
       const preferences = JSON.parse(localStorage.getItem('userPreferences')) || {};
       const bmiData = JSON.parse(localStorage.getItem('bmiData')) || {};
 
@@ -68,7 +111,7 @@ const Dashboard = () => {
     loadUserData();
     window.addEventListener('storage', loadUserData);
     return () => window.removeEventListener('storage', loadUserData);
-  }, []);
+  }, [isGuestMode, mealType]);
 
   // Update calorie target when meal type changes
   useEffect(() => {
