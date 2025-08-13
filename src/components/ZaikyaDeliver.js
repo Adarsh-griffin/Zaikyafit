@@ -538,6 +538,42 @@ export default function ZaikyaDeliver() {
               {activeTab === "dashboard" && renderDashboard()}
               {activeTab === "orders" && renderNearbyOrders()}
               {activeTab === "earnings" && renderEarnings()}
+              {activeTab === "health" && (
+                <div className="space-y-6 overflow-y-auto pr-2" style={{
+                  scrollbarWidth: 'none',
+                  msOverflowStyle: 'none',
+                  '&::-webkit-scrollbar': {
+                    display: 'none'
+                  }
+                }}>
+                  <div>
+                    <label className="block text-lg font-semibold text-gray-700 mb-2">Health & Fitness</label>
+                    <p className="text-gray-600 mb-4">Monitor your health for optimal delivery performance</p>
+
+                    <div className="bg-white rounded-xl p-6 shadow-lg mb-4">
+                      <h3 className="text-lg font-semibold text-gray-800 mb-4">BMI Calculator</h3>
+                      <p className="text-gray-600 mb-4">Calculate your BMI and get personalized nutrition recommendations for delivery work.</p>
+                      <button
+                        onClick={() => navigate("/zaikyadeliver/bmi")}
+                        className="bg-gradient-to-r from-blue-400 to-blue-500 text-white py-3 px-6 rounded-xl font-semibold hover:from-blue-500 hover:to-blue-600 transition-all shadow-lg"
+                      >
+                        Calculate BMI
+                      </button>
+                    </div>
+
+                    <div className="bg-white rounded-xl p-6 shadow-lg">
+                      <h3 className="text-lg font-semibold text-gray-800 mb-4">Health Tips for Delivery Partners</h3>
+                      <ul className="space-y-2 text-sm text-gray-700">
+                        <li>• Stay hydrated during deliveries</li>
+                        <li>• Take regular breaks to avoid fatigue</li>
+                        <li>• Maintain proper posture while riding</li>
+                        <li>• Eat nutritious meals for sustained energy</li>
+                        <li>• Get adequate sleep for safety</li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              )}
             </motion.div>
           </AnimatePresence>
         </div>
