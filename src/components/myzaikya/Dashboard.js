@@ -50,23 +50,32 @@ const Dashboard = () => {
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
 
-  // Check if user is logged in or guest mode
+  // Authentication and flow enforcement
   useEffect(() => {
     const token = localStorage.getItem('token');
-    const guestMode = localStorage.getItem('guestMode');
+    const bmiData = localStorage.getItem('bmiData');
+    const userPreferences = localStorage.getItem('userPreferences');
 
-    if (!token && !guestMode) {
-      // First time visitor - enable guest mode
-      setIsGuestMode(true);
-      localStorage.setItem('guestMode', 'true');
-      localStorage.setItem('guestData', JSON.stringify(guestData));
-    } else if (guestMode && !token) {
-      // Returning guest user
-      setIsGuestMode(true);
-      const savedGuestData = JSON.parse(localStorage.getItem('guestData')) || guestData;
-      setGuestData(savedGuestData);
+    // If no token, redirect to login (no guest mode for dashboard access)
+    if (!token) {
+      navigate('/login');
+      return;
     }
-  }, []);
+
+    // If logged in but missing BMI data, redirect to BMI entry
+    if (!bmiData) {
+      navigate('/bmi-entry');
+      return;
+    }
+
+    // If has BMI but missing preferences, redirect to allergies
+    if (!userPreferences) {
+      navigate('/allergies');
+      return;
+    }
+
+    // User has completed the full flow, allow dashboard access
+  }, [navigate]);
 
   // Load user data from localStorage
   useEffect(() => {
