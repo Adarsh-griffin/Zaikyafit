@@ -558,7 +558,7 @@ export default function AllergiesPage() {
                   : "bg-gray-300 text-gray-500 cursor-not-allowed"
               }`}
             >
-              {showLoader ? "Processing..." : loading ? "Saving..." : "Save Preferences"}
+              {showLoader ? "Processing..." : loading ? "Saving..." : "Complete Setup & Continue"}
             </button>
           </div>
         </div>
