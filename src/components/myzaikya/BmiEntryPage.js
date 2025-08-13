@@ -1,11 +1,10 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import BackButton from './BackButton';
-
-import mainBg from "../assests/main-bg.png";
-import animation from "../assests/Animation - 1744640068591.gif";
-import bgimg2 from "../assests/bgimg2.jpg";
-import loadingGif from "../assests/Animation - 1744815724789.gif";
+import BackButton from '../BackButton';
+import mainBg from "../../assests/main-bg.png";
+import animation from "../../assests/Animation - 1744640068591.gif";
+import bgimg2 from "../../assests/bgimg2.jpg";
+import loadingGif from "../../assests/Animation - 1744815724789.gif";
 
 export default function BmiEntryPage() {
   const navigate = useNavigate();
