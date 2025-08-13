@@ -15,6 +15,10 @@ import ZaikyaDeliver from "./components/ZaikyaDeliver";
 import ZaikyaCloudBMI from "./components/ZaikyaCloudBMI";
 import ZaikyaDeliverBMI from "./components/ZaikyaDeliverBMI";
 
+// Service-specific profile pages
+import CloudKitchenProfile from "./components/CloudKitchenProfile";
+import DeliveryPartnerProfile from "./components/DeliveryPartnerProfile";
+
 // Existing components (keep original MyZaikya functionality)
 import MainPage from "./components/MainPage";
 import WhatWeOffer from "./components/WhatWeOffer";
@@ -41,12 +45,14 @@ export default function App() {
         <Route path="/zaikyacloud/login" element={<ZaikyaCloudLogin />} />
         <Route path="/zaikyacloud/signup" element={<ZaikyaCloudSignup />} />
         <Route path="/zaikyacloud/bmi" element={<ZaikyaCloudBMI />} />
+        <Route path="/zaikyacloud/profile" element={<CloudKitchenProfile />} />
 
         {/* ZaikyaDeliver routes */}
         <Route path="/zaikyadeliver" element={<ZaikyaDeliver />} />
         <Route path="/zaikyadeliver/login" element={<ZaikyaDeliverLogin />} />
         <Route path="/zaikyadeliver/signup" element={<ZaikyaDeliverSignup />} />
         <Route path="/zaikyadeliver/bmi" element={<ZaikyaDeliverBMI />} />
+        <Route path="/zaikyadeliver/profile" element={<DeliveryPartnerProfile />} />
         
         {/* Original MyZaikya routes - keep unchanged */}
         <Route path="/MainPage" element={<MainPage />} />
