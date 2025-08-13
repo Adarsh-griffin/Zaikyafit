@@ -38,16 +38,12 @@ export default function SignupPage() {
       localStorage.removeItem('guestMode');
       localStorage.removeItem('guestData');
 
-      // Check for pending order
-      const pendingOrder = localStorage.getItem('pendingOrder');
-      if (pendingOrder) {
-        localStorage.removeItem('pendingOrder');
-        // User was trying to order, go to BMI entry first
-        navigate("/bmi-entry");
-        return;
-      }
+      // Clear any existing incomplete data for fresh start
+      localStorage.removeItem('bmiData');
+      localStorage.removeItem('userPreferences');
 
-      navigate("/bmi-entry"); // Redirect to BMI page after successful signup
+      // Always start with BMI calculator for new users
+      navigate("/bmi-entry");
     } else {
       alert("Signup failed, please try again.");
     }
