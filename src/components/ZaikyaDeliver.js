@@ -139,7 +139,7 @@ export default function ZaikyaDeliver() {
     }
   };
 
-  const UserPreferencesPage = () => navigate("/UserProfile");
+  const UserPreferencesPage = () => navigate("/zaikyadeliver/profile");
   const handleLogout = () => navigate("/zaikyadeliver/login");
 
   const renderDashboard = () => (
