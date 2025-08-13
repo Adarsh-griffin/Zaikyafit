@@ -235,6 +235,17 @@ export default function BmiEntryPage() {
             <h1 className="text-3xl md:text-5xl font-bold text-orange-500">
               Enter Your Details to Calculate BMI
             </h1>
+            {isGuestMode && (
+              <div className="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                <div className="flex items-center gap-2 mb-2">
+                  <span className="text-blue-600">🎆</span>
+                  <span className="text-blue-800 font-semibold">Guest Mode</span>
+                </div>
+                <p className="text-blue-700 text-sm">
+                  Your BMI data will be saved locally and used for personalized recipe generation.
+                </p>
+              </div>
+            )}
           </div>
 
           {/* Scrollable Form */}
