@@ -15,11 +15,11 @@ import {
   Edit,
   Save
 } from "lucide-react";
-import BackButton from './BackButton';
-import mainBg from "../assests/main-bg.png";
-import bgimg2 from "../assests/bgimg2.jpg";
-import bgimg3 from "../assests/bgimg3.jpg";
-import zaikyafittext from "../assests/zaikyafittext.png";
+import BackButton from '../BackButton';
+import mainBg from "../../assests/main-bg.png";
+import bgimg2 from "../../assests/bgimg2.jpg";
+import bgimg3 from "../../assests/bgimg3.jpg";
+import zaikyafittext from "../../assests/zaikyafittext.png";
 
 export default function CloudKitchenProfile() {
   const navigate = useNavigate();
