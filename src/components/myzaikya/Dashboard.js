@@ -513,11 +513,12 @@ const Dashboard = () => {
         <div className="flex justify-between items-center py-4 px-6 rounded-xl shadow-2xl"
           style={{ backgroundImage: `url(${mainBg})`, backgroundSize: "cover" }}>
 
-          <Link to="/">
+          <Link to="/" data-testid="myzaikya-logo">
             <img
               src={zaikyafittext}
               alt="ZaikyaFi Text Logo"
               className="h-12 object-contain cursor-pointer"
+              data-testid="logo-image"
             />
           </Link>
 
@@ -526,14 +527,16 @@ const Dashboard = () => {
               onClick={UserPreferencesPage}
               className="text-gray-700 hover:text-orange-600 transition"
               title="User Profile"
+              data-testid="profile-button"
             >
               <UserCircle size={32} />
             </button>
             <button
               onClick={handleLogout}
               className="bg-[#2f2f2f] text-white px-6 py-1 text-lg rounded-full hover:bg-black transition font-medium"
+              data-testid="logout-button"
             >
-              Logout
+              {isGuestMode ? 'Login' : 'Logout'}
             </button>
           </div>
         </div>
@@ -559,6 +562,13 @@ const Dashboard = () => {
             {/* Search Input */}
             <div>
               <label className="block text-lg font-semibold text-gray-700 mb-2">Search Ingredients</label>
+              {isGuestMode && (
+                <div className="mb-4 p-3 bg-orange-50 border border-orange-200 rounded-lg" data-testid="guest-notice">
+                  <p className="text-sm text-orange-800">
+                    👋 Welcome! You're browsing as a guest. <button onClick={() => navigate('/login')} className="text-orange-600 underline font-medium">Login</button> for personalized features.
+                  </p>
+                </div>
+              )}
 
               <div className="relative flex items-center">
                 {/* Camera Button */}
@@ -588,6 +598,7 @@ const Dashboard = () => {
                     fetchIngredients(query);
                   }}
                   className="w-full pl-12 pr-4 py-3 border border-gray-300 rounded-xl shadow-sm focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition text-lg"
+                  data-testid="ingredient-search-input"
                 />
               </div>
             </div>
