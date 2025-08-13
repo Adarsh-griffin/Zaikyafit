@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { UserCircle, Camera, CameraOff, Loader2 } from 'lucide-react';
-import BackButton from './BackButton';
+import BackButton from '../BackButton';
 import { 
   ChefHat, 
   ShoppingBag, 
@@ -25,10 +25,10 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
-import mainBg from "../assests/main-bg.png";
-import bgimg2 from "../assests/bgimg2.jpg";
-import bgimg3 from "../assests/bgimg3.jpg";
-import zaikyafittext from "../assests/zaikyafittext.png";
+import mainBg from "../../assests/main-bg.png";
+import bgimg2 from "../../assests/bgimg2.jpg";
+import bgimg3 from "../../assests/bgimg3.jpg";
+import zaikyafittext from "../../assests/zaikyafittext.png";
 
 export default function ZaikyaCloud() {
   const navigate = useNavigate();
