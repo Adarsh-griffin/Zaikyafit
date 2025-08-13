@@ -845,6 +845,7 @@ const Dashboard = () => {
                 ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
                 : 'bg-gradient-to-r from-orange-400 to-orange-500 text-white hover:from-orange-500 hover:to-orange-600'
                 }`}
+              data-testid="generate-recipes-button"
             >
               {isLoading ? (
                 <span className="flex items-center justify-center">
@@ -1038,6 +1039,7 @@ const Dashboard = () => {
                 <button
                   onClick={startCamera}
                   className="flex items-center justify-center gap-2 px-4 py-2 bg-orange-100 text-orange-700 rounded-lg hover:bg-orange-200"
+                  data-testid="scan-ingredients-button"
                 >
                   <Camera size={18} />
                   Scan Ingredients
