@@ -5,7 +5,6 @@ import { motion } from 'framer-motion';
 import { UserCircle, Camera, CameraOff, Loader2, Heart } from 'lucide-react';
 import { useNavigate } from "react-router-dom";
 import BackButton from '../BackButton';
-import OrderComponent from './OrderComponent';
 import mainBg from "../../assests/main-bg.png";
 import bgimg2 from "../../assests/bgimg2.jpg";
 import bgimg3 from "../../assests/bgimg3.jpg";
@@ -983,11 +982,6 @@ const Dashboard = () => {
                 </div>
               )}
 
-              {/* Order Component */}
-              <OrderComponent
-                recipe={recipes[currentRecipeIndex]}
-                isGuestMode={isGuestMode}
-              />
             </motion.div>
           ) : (
             <div className="h-full flex flex-col items-center justify-center text-center p-8">
