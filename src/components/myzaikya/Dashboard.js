@@ -13,6 +13,15 @@ import zaikyafittext from "../../assests/zaikyafittext.png";
 
 
 const Dashboard = () => {
+  // Guest mode state
+  const [isGuestMode, setIsGuestMode] = useState(false);
+  const [guestData, setGuestData] = useState({
+    name: 'Guest User',
+    preferences: [],
+    favorites: [],
+    recentRecipes: []
+  });
+
   // State declarations
   const [allIngredients, setAllIngredients] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
@@ -40,32 +49,44 @@ const Dashboard = () => {
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
 
-  // Authentication and flow enforcement
+  // Check authentication and guest mode
   useEffect(() => {
     const token = localStorage.getItem('token');
+    const guestMode = localStorage.getItem('guestMode');
     const bmiData = localStorage.getItem('bmiData');
     const userPreferences = localStorage.getItem('userPreferences');
 
-    // If no token, redirect to login (no guest mode for dashboard access)
-    if (!token) {
+    if (guestMode === 'true' && !token) {
+      // Guest mode - check if guest has completed BMI and allergies
+      setIsGuestMode(true);
+      const savedGuestData = JSON.parse(localStorage.getItem('guestData')) || guestData;
+      setGuestData(savedGuestData);
+
+      // For guests, allow dashboard access if they have completed BMI and preferences
+      if (!bmiData) {
+        navigate('/bmi-entry');
+        return;
+      }
+      if (!userPreferences) {
+        navigate('/allergies');
+        return;
+      }
+    } else if (!token) {
+      // No token and no guest mode, redirect to login
       navigate('/login');
       return;
+    } else {
+      // Logged in user - enforce full flow
+      if (!bmiData) {
+        navigate('/bmi-entry');
+        return;
+      }
+      if (!userPreferences) {
+        navigate('/allergies');
+        return;
+      }
     }
-
-    // If logged in but missing BMI data, redirect to BMI entry
-    if (!bmiData) {
-      navigate('/bmi-entry');
-      return;
-    }
-
-    // If has BMI but missing preferences, redirect to allergies
-    if (!userPreferences) {
-      navigate('/allergies');
-      return;
-    }
-
-    // User has completed the full flow, allow dashboard access
-  }, [navigate]);
+  }, [navigate, guestData]);
 
   // Load user data from localStorage
   useEffect(() => {
