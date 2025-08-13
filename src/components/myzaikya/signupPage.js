@@ -1,12 +1,10 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import zaikyafit from "../assests/zaikyafittext.png";
-import BackButton from './BackButton';
-
-
-import mainBg from "../assests/main-bg.png";
-import animation from "../assests/Animation - 1744640068591.gif";
-import bgimg2 from "../assests/bgimg2.jpg";
+import zaikyafit from "../../assests/zaikyafittext.png";
+import BackButton from '../BackButton';
+import mainBg from "../../assests/main-bg.png";
+import animation from "../../assests/Animation - 1744640068591.gif";
+import bgimg2 from "../../assests/bgimg2.jpg";
 
 export default function SignupPage() {
   const navigate = useNavigate();
@@ -36,6 +34,19 @@ export default function SignupPage() {
     });
     const data = await res.json();
     if (data.msg === "User created successfully") {
+      // Remove guest mode since user is now signed up
+      localStorage.removeItem('guestMode');
+      localStorage.removeItem('guestData');
+
+      // Check for pending order
+      const pendingOrder = localStorage.getItem('pendingOrder');
+      if (pendingOrder) {
+        localStorage.removeItem('pendingOrder');
+        // User was trying to order, go to BMI entry first
+        navigate("/bmi-entry");
+        return;
+      }
+
       navigate("/bmi-entry"); // Redirect to BMI page after successful signup
     } else {
       alert("Signup failed, please try again.");
