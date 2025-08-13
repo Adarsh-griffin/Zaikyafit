@@ -1,33 +1,29 @@
 import React from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 
-// Service-specific auth components
-import ZaikyaCloudLogin from "./components/ZaikyaCloudLogin";
-import ZaikyaCloudSignup from "./components/ZaikyaCloudSignup";
-import ZaikyaDeliverLogin from "./components/ZaikyaDeliverLogin";
-import ZaikyaDeliverSignup from "./components/ZaikyaDeliverSignup";
+// Cloud Kitchen Components
+import ZaikyaCloudLogin from "./components/cloud/ZaikyaCloudLogin";
+import ZaikyaCloudSignup from "./components/cloud/ZaikyaCloudSignup";
+import ZaikyaCloud from "./components/cloud/ZaikyaCloud";
+import ZaikyaCloudBMI from "./components/cloud/ZaikyaCloudBMI";
+import CloudKitchenProfile from "./components/cloud/CloudKitchenProfile";
 
-// Service pages
-import ZaikyaCloud from "./components/ZaikyaCloud";
-import ZaikyaDeliver from "./components/ZaikyaDeliver";
+// Delivery Partner Components
+import ZaikyaDeliverLogin from "./components/delivery/ZaikyaDeliverLogin";
+import ZaikyaDeliverSignup from "./components/delivery/ZaikyaDeliverSignup";
+import ZaikyaDeliver from "./components/delivery/ZaikyaDeliver";
+import ZaikyaDeliverBMI from "./components/delivery/ZaikyaDeliverBMI";
+import DeliveryPartnerProfile from "./components/delivery/DeliveryPartnerProfile";
 
-// Service-specific BMI calculators
-import ZaikyaCloudBMI from "./components/ZaikyaCloudBMI";
-import ZaikyaDeliverBMI from "./components/ZaikyaDeliverBMI";
-
-// Service-specific profile pages
-import CloudKitchenProfile from "./components/CloudKitchenProfile";
-import DeliveryPartnerProfile from "./components/DeliveryPartnerProfile";
-
-// Existing components (keep original MyZaikya functionality)
+// MyZaikya Components
 import MainPage from "./components/MainPage";
-import WhatWeOffer from "./components/WhatWeOffer";
-import BmiEntryPage from "./components/BmiEntryPage";
-import LoginPage from "./components/LoginPage";
-import SignupPage from "./components/signupPage";
-import Allergies from "./components/AllergiesPage";
-import Dashboard from "./components/Dashboard";
-import UserPreferencesPage from "./components/UserProfile";
+import WhatWeOffer from "./components/myzaikya/WhatWeOffer";
+import BmiEntryPage from "./components/myzaikya/BmiEntryPage";
+import LoginPage from "./components/myzaikya/LoginPage";
+import SignupPage from "./components/myzaikya/signupPage";
+import Allergies from "./components/myzaikya/AllergiesPage";
+import Dashboard from "./components/myzaikya/Dashboard";
+import UserPreferencesPage from "./components/myzaikya/UserProfile";
 import BMIEPG1 from "./components/BMIEPG1";
 import ALGPG1 from "./components/ALGPG1";
 import DASH1 from "./components/DASH1";
