@@ -51,7 +51,14 @@ const BackButton = ({ customPath = null, className = "" }) => {
     } else if (currentPath === "/what-we-offer") {
       navigate("/");
     } else if (currentPath === "/login" || currentPath === "/signup") {
-      navigate("/");
+      // Check if user was in guest mode
+      const wasGuest = localStorage.getItem('guestMode') === 'true';
+      if (wasGuest && (currentPath === "/signup")) {
+        // If guest is signing up, go back to dashboard
+        navigate("/dashboard");
+      } else {
+        navigate("/");
+      }
     } else if (currentPath === "/user-profile" || currentPath === "/UserProfile") {
       navigate("/dashboard");
     } else if (currentPath === "/MainPage") {
