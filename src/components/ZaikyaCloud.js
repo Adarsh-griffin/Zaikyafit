@@ -625,6 +625,42 @@ export default function ZaikyaCloud() {
               {activeTab === "orders" && renderOrders()}
               {activeTab === "menu" && renderMenu()}
               {activeTab === "nearby" && renderNearbyOrders()}
+              {activeTab === "health" && (
+                <div className="space-y-6 overflow-y-auto pr-2" style={{
+                  scrollbarWidth: 'none',
+                  msOverflowStyle: 'none',
+                  '&::-webkit-scrollbar': {
+                    display: 'none'
+                  }
+                }}>
+                  <div>
+                    <label className="block text-lg font-semibold text-gray-700 mb-2">Health & Nutrition</label>
+                    <p className="text-gray-600 mb-4">Understand nutrition to create healthier menu options</p>
+
+                    <div className="bg-white rounded-xl p-6 shadow-lg mb-4">
+                      <h3 className="text-lg font-semibold text-gray-800 mb-4">BMI Calculator</h3>
+                      <p className="text-gray-600 mb-4">Calculate your BMI and get insights for creating health-conscious menu items.</p>
+                      <button
+                        onClick={() => navigate("/zaikyacloud/bmi")}
+                        className="bg-gradient-to-r from-green-400 to-green-500 text-white py-3 px-6 rounded-xl font-semibold hover:from-green-500 hover:to-green-600 transition-all shadow-lg"
+                      >
+                        Calculate BMI
+                      </button>
+                    </div>
+
+                    <div className="bg-white rounded-xl p-6 shadow-lg">
+                      <h3 className="text-lg font-semibold text-gray-800 mb-4">Healthy Kitchen Tips</h3>
+                      <ul className="space-y-2 text-sm text-gray-700">
+                        <li>• Use healthier cooking methods (grilling, steaming)</li>
+                        <li>• Offer portion size options</li>
+                        <li>• Include nutritional information</li>
+                        <li>• Add vegetarian and vegan options</li>
+                        <li>• Use fresh, local ingredients when possible</li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              )}
             </motion.div>
           </AnimatePresence>
         </div>
