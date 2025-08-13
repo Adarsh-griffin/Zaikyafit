@@ -46,17 +46,17 @@ export default function UsertypePage() {
           <img
             src={img1}
             alt="ZaikyaDeliver"
-            onClick={() => navigate("/")}
-            className="w-32 h-32 md:w-40 md:h-40 object-cover cursor-pointer 
-                       shadow-lg transition-transform duration-300 hover:scale-110 
+            onClick={() => navigate("/zaikyadeliver/login")}
+            className="w-32 h-32 md:w-40 md:h-40 object-cover cursor-pointer
+                       shadow-lg transition-transform duration-300 hover:scale-110
                        rounded-3xl mx-auto"
           />
           <img
             src={img2}
             alt="ZaikyaCloud"
-            onClick={() => navigate("/")}
-            className="w-32 h-32 md:w-40 md:h-40 object-cover cursor-pointer 
-                       shadow-lg transition-transform duration-300 hover:scale-110 
+            onClick={() => navigate("/zaikyacloud/login")}
+            className="w-32 h-32 md:w-40 md:h-40 object-cover cursor-pointer
+                       shadow-lg transition-transform duration-300 hover:scale-110
                        rounded-3xl mx-auto"
           />
           <img
