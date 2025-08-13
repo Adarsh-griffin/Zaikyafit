@@ -8,6 +8,7 @@ import loadingGif from "../../assests/Animation - 1744815724789.gif";
 
 export default function BmiEntryPage() {
   const navigate = useNavigate();
+  const [isGuestMode, setIsGuestMode] = useState(false);
  
   
 
@@ -23,6 +24,12 @@ export default function BmiEntryPage() {
   const [loading, setLoading] = useState(false);
   const [showLoader, setShowLoader] = useState(false);
   const [error, setError] = useState("");
+
+  // Check if user is in guest mode
+  useEffect(() => {
+    const guestMode = localStorage.getItem('guestMode');
+    setIsGuestMode(guestMode === 'true');
+  }, []);
 
   const WhatWeOffer = () => navigate("/what-we-offer");
   const Login = () => navigate("/login");
