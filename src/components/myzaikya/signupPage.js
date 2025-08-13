@@ -34,16 +34,31 @@ export default function SignupPage() {
     });
     const data = await res.json();
     if (data.msg === "User created successfully") {
-      // Remove guest mode since user is now signed up
+      // Check if user was in guest mode and preserve their data
+      const wasGuest = localStorage.getItem('guestMode') === 'true';
+      const guestBMI = localStorage.getItem('bmiData');
+      const guestPreferences = localStorage.getItem('userPreferences');
+      const guestFavorites = localStorage.getItem('guestFavorites');
+
+      // Remove guest mode flags
       localStorage.removeItem('guestMode');
       localStorage.removeItem('guestData');
 
-      // Clear any existing incomplete data for fresh start
-      localStorage.removeItem('bmiData');
-      localStorage.removeItem('userPreferences');
-
-      // Always start with BMI calculator for new users
-      navigate("/bmi-entry");
+      if (wasGuest && guestBMI && guestPreferences) {
+        // User completed guest flow, transfer to user account
+        if (guestFavorites) {
+          localStorage.setItem('userFavorites', guestFavorites);
+          localStorage.removeItem('guestFavorites');
+        }
+        // Navigate to dashboard since they completed the flow as guest
+        navigate("/dashboard");
+      } else {
+        // Clear any incomplete data for fresh start
+        localStorage.removeItem('bmiData');
+        localStorage.removeItem('userPreferences');
+        // Start BMI flow for new users
+        navigate("/bmi-entry");
+      }
     } else {
       alert("Signup failed, please try again.");
     }
