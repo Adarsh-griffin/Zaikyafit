@@ -444,60 +444,24 @@ const Dashboard = () => {
     console.log("STEPS",recipes?.[0]?.steps)
   },[recipes])
 
-  // Guest login prompt function
-  const promptLogin = (action) => {
-    if (isGuestMode) {
-      const shouldLogin = window.confirm(`To ${action}, please login or signup. Would you like to login now?`);
-      if (shouldLogin) {
-        navigate('/login');
-      }
-      return false;
-    }
-    return true;
-  };
-
-  // Save guest data
-  const saveGuestData = () => {
-    if (isGuestMode) {
-      localStorage.setItem('guestData', JSON.stringify(guestData));
-    }
-  };
-
-  // Add to favorites (guest or user)
+  // Add to favorites
   const addToFavorites = (recipe) => {
-    if (isGuestMode) {
-      const updatedGuestData = {
-        ...guestData,
-        favorites: [...guestData.favorites, recipe]
-      };
-      setGuestData(updatedGuestData);
-      localStorage.setItem('guestData', JSON.stringify(updatedGuestData));
-    } else {
-      // Handle logged-in user favorites
-      const existingFavorites = JSON.parse(localStorage.getItem('userFavorites')) || [];
-      const updatedFavorites = [...existingFavorites, recipe];
-      localStorage.setItem('userFavorites', JSON.stringify(updatedFavorites));
-    }
+    const existingFavorites = JSON.parse(localStorage.getItem('userFavorites')) || [];
+    const updatedFavorites = [...existingFavorites, recipe];
+    localStorage.setItem('userFavorites', JSON.stringify(updatedFavorites));
   };
 
   // Navigation functions
   const UserPreferencesPage = () => {
-    if (isGuestMode) {
-      promptLogin('access profile');
-    } else {
-      navigate("/user-profile");
-    }
+    navigate("/user-profile");
   };
 
   const handleLogout = () => {
-    if (isGuestMode) {
-      localStorage.removeItem('guestMode');
-      localStorage.removeItem('guestData');
-      navigate("/");
-    } else {
-      localStorage.removeItem('token');
-      navigate("/login");
-    }
+    localStorage.removeItem('token');
+    localStorage.removeItem('bmiData');
+    localStorage.removeItem('userPreferences');
+    localStorage.removeItem('userFavorites');
+    navigate("/login");
   };
 
   return (
