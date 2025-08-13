@@ -120,6 +120,11 @@ export default function ZaikyaDeliverLogin() {
 
         {/* Right Content */}
         <div className="relative z-10 flex flex-col px-16 py-10 bg-[#fef3e7] h-full">
+          {/* Back Button */}
+          <div className="mb-4">
+            <BackButton />
+          </div>
+
           {/* Header */}
           <div className="flex justify-between items-center mb-6">
             <img
