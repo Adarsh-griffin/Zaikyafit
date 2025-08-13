@@ -155,7 +155,7 @@ export default function ZaikyaCloud() {
     }]);
   };
 
-  const UserPreferencesPage = () => navigate("/UserProfile");
+  const UserPreferencesPage = () => navigate("/zaikyacloud/profile");
   const handleLogout = () => navigate("/zaikyacloud/login");
 
   const renderDashboard = () => (
