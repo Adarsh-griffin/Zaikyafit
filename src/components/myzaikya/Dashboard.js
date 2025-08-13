@@ -459,13 +459,49 @@ const Dashboard = () => {
     console.log("STEPS",recipes?.[0]?.steps)
   },[recipes])
 
+  // Guest login prompt function
+  const promptLogin = (action) => {
+    if (isGuestMode) {
+      const shouldLogin = window.confirm(`To ${action}, please login or signup. Would you like to login now?`);
+      if (shouldLogin) {
+        navigate('/login');
+      }
+      return false;
+    }
+    return true;
+  };
+
+  // Save guest data
+  const saveGuestData = () => {
+    if (isGuestMode) {
+      localStorage.setItem('guestData', JSON.stringify(guestData));
+    }
+  };
+
   // Navigation functions
-  const UserPreferencesPage = () => navigate("/UserProfile");
-  const handleLogout = () => navigate("/login");
+  const UserPreferencesPage = () => {
+    if (isGuestMode) {
+      promptLogin('access profile');
+    } else {
+      navigate("/user-profile");
+    }
+  };
+
+  const handleLogout = () => {
+    if (isGuestMode) {
+      localStorage.removeItem('guestMode');
+      localStorage.removeItem('guestData');
+      navigate("/");
+    } else {
+      localStorage.removeItem('token');
+      navigate("/login");
+    }
+  };
 
   return (
     <div className="min-h-screen flex flex-col items-center px-4 py-8 font-sans"
-      style={{ backgroundImage: `url(${mainBg})`, backgroundSize: "cover" }}>
+      style={{ backgroundImage: `url(${mainBg})`, backgroundSize: "cover" }}
+      data-testid="myzaikya-dashboard">
 
       {/* Back Button */}
       <div className="w-full max-w-7xl mx-auto mb-4">
