@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import bgimg3 from "../assests/bgimg3.jpg";
 import mainBg from "../assests/main-bg.png";
+import BackButton from './BackButton';
 
 export default function UserProfile() {
   const navigate = useNavigate();
@@ -102,6 +103,10 @@ export default function UserProfile() {
       {/* Main Content */}
       <main className="flex-1 p-10 z-10 overflow-auto">
         <div className="max-w-6xl mx-auto space-y-8">
+          {/* Back Button */}
+          <div className="mb-6">
+            <BackButton />
+          </div>
           {/* Profile Card */}
           <div className="bg-white rounded-2xl shadow-lg p-8 flex items-center gap-6">
             <img
