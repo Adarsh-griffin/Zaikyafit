@@ -106,7 +106,7 @@ export default function ZaikyaDeliverBMI() {
     navigate("/zaikyadeliver");
   };
 
-  const UserPreferencesPage = () => navigate("/UserProfile");
+  const UserPreferencesPage = () => navigate("/zaikyadeliver/profile");
   const handleLogout = () => navigate("/zaikyadeliver/login");
 
   return (
