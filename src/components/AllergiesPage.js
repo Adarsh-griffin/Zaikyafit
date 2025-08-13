@@ -4,6 +4,7 @@ import mainBg from "../assests/main-bg.png";
 import animation from "../assests/Animation - 1744640068591.gif";
 import bgimg2 from "../assests/bgimg2.jpg";
 import loadingGif from "../assests/Animation - 1744815724789.gif";
+import BackButton from './BackButton';
 
 const SPOONACULAR_DIETS = [
   "non-vegetrian",
@@ -236,13 +237,16 @@ export default function AllergiesPage() {
 
   return (
     <div
-      className="min-h-screen flex items-center justify-center px-4"
+      className="min-h-screen flex flex-col items-center justify-center px-4 py-8"
       style={{
         backgroundImage: `url(${mainBg})`,
         backgroundSize: "cover",
         backgroundPosition: "center",
       }}
     >
+      <div className="w-full max-w-7xl mx-auto mb-4">
+        <BackButton />
+      </div>
       <div
         className="w-full max-w-7xl mx-auto rounded-xl shadow-xl overflow-hidden grid md:grid-cols-2 relative h-auto md:h-[750px]"
         style={{
