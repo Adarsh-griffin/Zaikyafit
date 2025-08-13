@@ -46,6 +46,13 @@ const COMMON_HEALTH_CONDITIONS = [
 
 export default function AllergiesPage() {
   const navigate = useNavigate();
+  const [isGuestMode, setIsGuestMode] = useState(false);
+
+  // Check if user is in guest mode
+  useEffect(() => {
+    const guestMode = localStorage.getItem('guestMode');
+    setIsGuestMode(guestMode === 'true');
+  }, []);
   const [allergyInput, setAllergyInput] = useState("");
   const [selectedAllergies, setSelectedAllergies] = useState([]);
   const [dietPreference, setDietPreference] = useState("");
