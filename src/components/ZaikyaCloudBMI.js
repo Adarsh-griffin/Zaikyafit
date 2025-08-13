@@ -106,7 +106,7 @@ export default function ZaikyaCloudBMI() {
     navigate("/zaikyacloud");
   };
 
-  const UserPreferencesPage = () => navigate("/UserProfile");
+  const UserPreferencesPage = () => navigate("/zaikyacloud/profile");
   const handleLogout = () => navigate("/zaikyacloud/login");
 
   return (
