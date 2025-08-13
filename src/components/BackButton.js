@@ -68,11 +68,10 @@ const BackButton = ({ customPath = null, className = "" }) => {
   return (
     <button
       onClick={handleBack}
-      className={`flex items-center gap-2 px-4 py-2 bg-white bg-opacity-80 hover:bg-opacity-100 text-gray-700 hover:text-orange-600 transition-all duration-200 rounded-lg shadow-md hover:shadow-lg backdrop-blur-sm ${className}`}
+      className={`flex items-center gap-1 p-2 text-gray-700 hover:text-orange-600 transition-all duration-200 hover:scale-110 ${className}`}
       title="Go back"
     >
-      <ArrowLeft size={20} />
-      <span className="font-medium">Back</span>
+      <ArrowLeft size={24} />
     </button>
   );
 };
