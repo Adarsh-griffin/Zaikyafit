@@ -887,18 +887,32 @@ const Dashboard = () => {
             )}
 
             {/* Error Message */}
-            {error && (
-              <div className="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 rounded-lg">
-                <p className="font-semibold">Error</p>
-                <p>{error}</p>
-                <button
-                  onClick={() => setError('')}
-                  className="mt-2 text-sm text-red-600 hover:text-red-800"
-                >
-                  Dismiss
-                </button>
-              </div>
-            )}
+      {error && (
+        <div className="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 rounded-lg">
+          <p className="font-semibold">Error</p>
+          <p>{error}</p>
+          <button
+            onClick={() => setError('')}
+            className="mt-2 text-sm text-red-600 hover:text-red-800"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
+      {/* Order Success Message */}
+      {orderSuccessMessage && (
+        <div className="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 rounded-lg">
+          <p className="font-semibold">Order Placed!</p>
+          <p>{orderSuccessMessage}</p>
+          <button
+            onClick={() => setOrderSuccessMessage('')}
+            className="mt-2 text-sm text-green-600 hover:text-green-800"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
 
             {/* Generate Recipes Button */}
             <button
