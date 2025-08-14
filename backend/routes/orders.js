@@ -160,9 +160,17 @@ router.post('/chef-order', authMiddleware, async (req, res) => {
 
     res.status(201).json({
       success: true,
-      message: 'Order request sent to nearby cloud kitchens!',
+      message: nearbyKitchens.length > 0
+        ? `Order request sent to ${nearbyKitchens.length} nearby cloud kitchens!`
+        : 'No nearby cloud kitchens found. Your order is in queue.',
       order: chefOrder,
-      nearbyKitchens: nearbyKitchens.length
+      nearbyKitchens: nearbyKitchens.length,
+      kitchenDetails: nearbyKitchens.slice(0, 3).map(k => ({
+        name: k.name,
+        distance: k.distance,
+        rating: k.rating.average,
+        estimatedTime: k.estimatedDeliveryTime
+      }))
     });
 
   } catch (error) {
