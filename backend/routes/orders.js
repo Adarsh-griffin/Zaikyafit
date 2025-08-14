@@ -95,26 +95,66 @@ router.post('/chef-order', authMiddleware, async (req, res) => {
 
     await chefOrder.save();
 
-    // Find nearby cloud kitchens (for now, get all active ones)
-    const nearbyKitchens = await CloudKitchen.find({ 
+    // Get customer coordinates from address
+    let customerCoordinates;
+    let customerPincode = extractPincode(deliveryAddress);
+
+    try {
+      customerCoordinates = await getCoordinatesFromAddress(deliveryAddress);
+    } catch (error) {
+      console.error('Geocoding failed:', error);
+      // Use a default location if geocoding fails
+      customerCoordinates = { lat: 28.6139, lng: 77.2090 }; // Delhi default
+    }
+
+    // Find all active cloud kitchens
+    const allKitchens = await CloudKitchen.find({
       isActive: true,
       status: 'online'
     }).populate('ownerId', 'name email phone');
 
-    // Notify cloud kitchens via Socket.IO
+    // Find nearby kitchens using smart matching
+    const nearbyKitchens = findNearbyKitchens(
+      allKitchens,
+      customerCoordinates.lat,
+      customerCoordinates.lng,
+      customerPincode,
+      15 // Max 15km radius
+    );
+
+    // Update order with customer coordinates for future reference
+    chefOrder.customerLocation = {
+      coordinates: customerCoordinates,
+      pincode: customerPincode
+    };
+    await chefOrder.save();
+
+    // Notify nearby cloud kitchens via Socket.IO
     const io = req.app.get('io');
-    if (io) {
+    if (io && nearbyKitchens.length > 0) {
+      const orderNotification = {
+        orderId: chefOrder._id,
+        recipe: chefOrder.recipe,
+        deliveryAddress: chefOrder.deliveryAddress,
+        estimatedPrice: chefOrder.estimatedPrice,
+        specialInstructions: chefOrder.specialInstructions,
+        customer: {
+          phone: chefOrder.phone
+        },
+        distance: null, // Will be set per kitchen
+        deliveryFee: null, // Will be set per kitchen
+        estimatedTime: null // Will be set per kitchen
+      };
+
       nearbyKitchens.forEach(kitchen => {
-        io.to(`kitchen-${kitchen._id}`).emit('new-order-request', {
-          orderId: chefOrder._id,
-          recipe: chefOrder.recipe,
-          deliveryAddress: chefOrder.deliveryAddress,
-          estimatedPrice: chefOrder.estimatedPrice,
-          specialInstructions: chefOrder.specialInstructions,
-          customer: {
-            phone: chefOrder.phone
-          }
-        });
+        const kitchenSpecificNotification = {
+          ...orderNotification,
+          distance: kitchen.distance,
+          deliveryFee: kitchen.deliveryFee,
+          estimatedTime: kitchen.estimatedDeliveryTime
+        };
+
+        io.to(`kitchen-${kitchen._id}`).emit('new-order-request', kitchenSpecificNotification);
       });
     }
 
