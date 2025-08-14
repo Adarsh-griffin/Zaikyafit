@@ -1,338 +1,211 @@
 const mongoose = require('mongoose');
 
 const orderSchema = new mongoose.Schema({
-  orderNumber: {
-    type: String,
-    unique: true,
-    required: true
-  },
-  customer: {
+  userId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
     required: true
   },
-  cloudKitchen: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'CloudKitchen',
+  type: {
+    type: String,
+    enum: ['diy', 'chef'],
     required: true
   },
-  deliveryPartner: {
+  recipe: {
+    id: { type: String, required: true },
+    title: { type: String, required: true },
+    ingredients: [{
+      name: { type: String, required: true },
+      amount: { type: String, required: true }
+    }],
+    steps: [{ type: String }],
+    nutrition: {
+      calories: String,
+      protein: String,
+      carbohydrates: String,
+      fat: String
+    },
+    servings: { type: Number, default: 2 },
+    cookingTime: { type: String, default: '30 minutes' }
+  },
+  status: {
+    type: String,
+    enum: ['pending', 'accepted', 'preparing', 'ready', 'picked_up', 'delivered', 'cancelled', 'completed'],
+    default: 'pending'
+  },
+  estimatedPrice: {
+    type: Number,
+    required: true,
+    min: 0
+  },
+  finalPrice: {
+    type: Number,
+    min: 0
+  },
+  deliveryAddress: {
+    type: String,
+    required: function() { return this.type === 'chef'; }
+  },
+  phone: {
+    type: String,
+    required: function() { return this.type === 'chef'; }
+  },
+  specialInstructions: {
+    type: String,
+    maxlength: 500
+  },
+  cloudKitchenId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'CloudKitchen'
+  },
+  deliveryPartnerId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User'
   },
-  // Order items
-  items: [{
-    menuItem: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'MenuItem',
-      required: true
-    },
-    quantity: {
-      type: Number,
-      required: true,
-      min: 1
-    },
-    customizations: [{
-      name: String,
-      value: String,
-      price: Number
-    }],
-    itemPrice: {
-      type: Number,
-      required: true
-    },
-    totalPrice: {
-      type: Number,
-      required: true
-    },
-    specialInstructions: String
-  }],
-  // Pricing details
-  pricing: {
-    subtotal: {
-      type: Number,
-      required: true
-    },
-    deliveryFee: {
-      type: Number,
-      default: 0
-    },
-    platformFee: {
-      type: Number,
-      default: 0
-    },
-    gst: {
-      type: Number,
-      default: 0
-    },
-    discount: {
-      amount: { type: Number, default: 0 },
-      couponCode: String,
-      description: String
-    },
-    total: {
-      type: Number,
-      required: true
-    }
+  estimatedDeliveryTime: {
+    type: Date
   },
-  // Delivery details
-  deliveryAddress: {
-    street: String,
-    city: String,
-    state: String,
-    pincode: String,
-    landmark: String,
-    coordinates: {
-      lat: Number,
-      lng: Number
-    },
-    contactPerson: String,
-    contactPhone: String
+  createdAt: {
+    type: Date,
+    default: Date.now
   },
-  // Order status and tracking
-  status: {
-    type: String,
-    enum: [
-      'placed',           // Order placed by customer
-      'confirmed',        // Confirmed by cloud kitchen
-      'preparing',        // Food being prepared
-      'ready',           // Food ready for pickup
-      'picked_up',       // Picked up by delivery partner
-      'out_for_delivery', // On the way to customer
-      'delivered',       // Successfully delivered
-      'cancelled',       // Cancelled by customer/kitchen
-      'rejected',        // Rejected by cloud kitchen
-      'refunded'         // Order refunded
-    ],
-    default: 'placed'
+  acceptedAt: {
+    type: Date
   },
-  statusHistory: [{
-    status: String,
-    timestamp: { type: Date, default: Date.now },
-    note: String,
-    updatedBy: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'User'
-    }
-  }],
-  // Timing details
-  timing: {
-    placedAt: { type: Date, default: Date.now },
-    confirmedAt: Date,
-    preparationStartedAt: Date,
-    readyAt: Date,
-    pickedUpAt: Date,
-    deliveredAt: Date,
-    estimatedDeliveryTime: Date,
-    actualPreparationTime: Number, // in minutes
-    actualDeliveryTime: Number     // in minutes
+  preparedAt: {
+    type: Date
   },
-  // Payment details
-  payment: {
-    method: {
-      type: String,
-      enum: ['cash', 'online', 'wallet'],
-      required: true
-    },
-    status: {
-      type: String,
-      enum: ['pending', 'paid', 'failed', 'refunded'],
-      default: 'pending'
-    },
-    transactionId: String,
-    gatewayResponse: mongoose.Schema.Types.Mixed,
-    paidAt: Date,
-    refundAmount: Number,
-    refundReason: String
+  pickedUpAt: {
+    type: Date
   },
-  // Special instructions and notes
-  customerNotes: String,
-  kitchenNotes: String,
-  deliveryNotes: String,
-  // Chef request specific (for MyZaikya)
-  isChefRequest: {
-    type: Boolean,
-    default: false
+  deliveredAt: {
+    type: Date
   },
-  chefRequestDetails: {
-    recipeDescription: String,
-    ingredients: [String],
-    dietaryRestrictions: [String],
-    servingSize: Number,
-    spiceLevel: String,
-    specialRequests: String,
-    budget: Number,
-    preferredChef: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'User'
-    }
+  cancelledAt: {
+    type: Date
   },
-  // Rating and feedback
+  completedAt: {
+    type: Date
+  },
   rating: {
-    food: {
-      rating: { type: Number, min: 1, max: 5 },
-      review: String
-    },
-    delivery: {
-      rating: { type: Number, min: 1, max: 5 },
-      review: String
-    },
-    overall: {
-      rating: { type: Number, min: 1, max: 5 },
-      review: String
-    },
-    ratedAt: Date
+    type: Number,
+    min: 1,
+    max: 5
   },
-  // Cancellation details
-  cancellation: {
-    reason: String,
-    cancelledBy: {
-      type: String,
-      enum: ['customer', 'kitchen', 'admin', 'system']
-    },
-    cancelledAt: Date,
-    refundEligible: { type: Boolean, default: false },
-    cancellationCharge: { type: Number, default: 0 }
-  },
-  // Health tracking integration
-  nutritionInfo: {
-    totalCalories: Number,
-    protein: Number,
-    carbohydrates: Number,
-    fat: Number,
-    fiber: Number
-  },
-  // Loyalty points
-  loyaltyPoints: {
-    earned: { type: Number, default: 0 },
-    redeemed: { type: Number, default: 0 }
-  },
-  // Order metadata
-  deviceInfo: {
-    platform: String, // 'web', 'android', 'ios'
-    appVersion: String,
-    userAgent: String
-  },
-  source: {
+  feedback: {
     type: String,
-    enum: ['myzaikya', 'direct', 'app'],
-    default: 'myzaikya'
+    maxlength: 1000
+  },
+  paymentStatus: {
+    type: String,
+    enum: ['pending', 'paid', 'failed', 'refunded'],
+    default: 'pending'
+  },
+  paymentMethod: {
+    type: String,
+    enum: ['cash', 'online', 'wallet'],
+    default: 'cash'
+  },
+  deliveryFee: {
+    type: Number,
+    default: 0,
+    min: 0
+  },
+  taxAmount: {
+    type: Number,
+    default: 0,
+    min: 0
   }
 }, {
   timestamps: true
 });
 
-// Pre-save middleware to generate order number
-orderSchema.pre('save', function(next) {
-  if (!this.orderNumber) {
-    const timestamp = Date.now().toString(36);
-    const random = Math.random().toString(36).substr(2, 5);
-    this.orderNumber = `ZK${timestamp}${random}`.toUpperCase();
+// Indexes for better query performance
+orderSchema.index({ userId: 1, createdAt: -1 });
+orderSchema.index({ cloudKitchenId: 1, status: 1 });
+orderSchema.index({ deliveryPartnerId: 1, status: 1 });
+orderSchema.index({ status: 1, type: 1 });
+orderSchema.index({ createdAt: -1 });
+
+// Virtual for total amount
+orderSchema.virtual('totalAmount').get(function() {
+  return (this.finalPrice || this.estimatedPrice) + this.deliveryFee + this.taxAmount;
+});
+
+// Virtual for order duration
+orderSchema.virtual('orderDuration').get(function() {
+  if (this.deliveredAt && this.createdAt) {
+    return Math.round((this.deliveredAt - this.createdAt) / (1000 * 60)); // in minutes
   }
+  return null;
+});
+
+// Pre-save middleware to set final price if not set
+orderSchema.pre('save', function(next) {
+  if (!this.finalPrice && this.estimatedPrice) {
+    this.finalPrice = this.estimatedPrice;
+  }
+  
+  // Set delivery fee for chef orders
+  if (this.type === 'chef' && !this.deliveryFee) {
+    this.deliveryFee = 30; // Default delivery fee
+  }
+  
+  // Calculate tax (5% GST)
+  if (!this.taxAmount) {
+    this.taxAmount = Math.round(((this.finalPrice || this.estimatedPrice) + this.deliveryFee) * 0.05);
+  }
+  
   next();
 });
 
-// Method to update order status
-orderSchema.methods.updateStatus = function(newStatus, note = '', updatedBy = null) {
-  this.status = newStatus;
-  this.statusHistory.push({
-    status: newStatus,
-    timestamp: new Date(),
-    note,
-    updatedBy
-  });
+// Static method to get order statistics
+orderSchema.statics.getOrderStats = function(userId, startDate, endDate) {
+  const matchStage = { userId: new mongoose.Types.ObjectId(userId) };
   
-  // Update timing based on status
-  const now = new Date();
-  switch (newStatus) {
-    case 'confirmed':
-      this.timing.confirmedAt = now;
-      break;
-    case 'preparing':
-      this.timing.preparationStartedAt = now;
-      break;
-    case 'ready':
-      this.timing.readyAt = now;
-      if (this.timing.preparationStartedAt) {
-        this.timing.actualPreparationTime = Math.round((now - this.timing.preparationStartedAt) / (1000 * 60));
-      }
-      break;
-    case 'picked_up':
-      this.timing.pickedUpAt = now;
-      break;
-    case 'delivered':
-      this.timing.deliveredAt = now;
-      if (this.timing.pickedUpAt) {
-        this.timing.actualDeliveryTime = Math.round((now - this.timing.pickedUpAt) / (1000 * 60));
-      }
-      break;
+  if (startDate && endDate) {
+    matchStage.createdAt = {
+      $gte: new Date(startDate),
+      $lte: new Date(endDate)
+    };
   }
-};
-
-// Method to calculate total nutrition
-orderSchema.methods.calculateNutrition = function() {
-  let totalCalories = 0;
-  let totalProtein = 0;
-  let totalCarbs = 0;
-  let totalFat = 0;
-  let totalFiber = 0;
   
-  // This would need to be populated with menu items to work
-  this.items.forEach(item => {
-    if (item.menuItem && item.menuItem.nutrition) {
-      const nutrition = item.menuItem.nutrition;
-      const quantity = item.quantity;
-      
-      totalCalories += (nutrition.calories || 0) * quantity;
-      totalProtein += (nutrition.protein || 0) * quantity;
-      totalCarbs += (nutrition.carbohydrates || 0) * quantity;
-      totalFat += (nutrition.fat || 0) * quantity;
-      totalFiber += (nutrition.fiber || 0) * quantity;
+  return this.aggregate([
+    { $match: matchStage },
+    {
+      $group: {
+        _id: null,
+        totalOrders: { $sum: 1 },
+        totalSpent: { $sum: { $add: ['$finalPrice', '$deliveryFee', '$taxAmount'] } },
+        avgOrderValue: { $avg: { $add: ['$finalPrice', '$deliveryFee', '$taxAmount'] } },
+        diyOrders: { $sum: { $cond: [{ $eq: ['$type', 'diy'] }, 1, 0] } },
+        chefOrders: { $sum: { $cond: [{ $eq: ['$type', 'chef'] }, 1, 0] } },
+        completedOrders: { $sum: { $cond: [{ $in: ['$status', ['delivered', 'completed']] }, 1, 0] } },
+        cancelledOrders: { $sum: { $cond: [{ $eq: ['$status', 'cancelled'] }, 1, 0] } }
+      }
     }
-  });
-  
-  this.nutritionInfo = {
-    totalCalories,
-    protein: totalProtein,
-    carbohydrates: totalCarbs,
-    fat: totalFat,
-    fiber: totalFiber
-  };
+  ]);
 };
 
-// Method to check if order can be cancelled
+// Instance method to check if order can be cancelled
 orderSchema.methods.canBeCancelled = function() {
-  const nonCancellableStatuses = ['picked_up', 'out_for_delivery', 'delivered', 'cancelled', 'refunded'];
-  return !nonCancellableStatuses.includes(this.status);
+  return !['delivered', 'cancelled', 'completed'].includes(this.status);
 };
 
-// Method to calculate refund amount
-orderSchema.methods.calculateRefundAmount = function() {
-  if (!this.canBeCancelled()) return 0;
+// Instance method to get next possible statuses
+orderSchema.methods.getNextStatuses = function() {
+  const statusFlow = {
+    'pending': ['accepted', 'cancelled'],
+    'accepted': ['preparing', 'cancelled'],
+    'preparing': ['ready', 'cancelled'],
+    'ready': ['picked_up'],
+    'picked_up': ['delivered'],
+    'delivered': [],
+    'cancelled': [],
+    'completed': []
+  };
   
-  let refundAmount = this.pricing.total;
-  
-  // Apply cancellation charges based on order status
-  switch (this.status) {
-    case 'confirmed':
-    case 'preparing':
-      refundAmount -= this.pricing.total * 0.1; // 10% cancellation charge
-      break;
-    case 'ready':
-      refundAmount -= this.pricing.total * 0.2; // 20% cancellation charge
-      break;
-  }
-  
-  return Math.max(0, refundAmount);
+  return statusFlow[this.status] || [];
 };
-
-// Indexes for efficient queries
-orderSchema.index({ customer: 1, createdAt: -1 });
-orderSchema.index({ cloudKitchen: 1, status: 1 });
-orderSchema.index({ deliveryPartner: 1, status: 1 });
-orderSchema.index({ orderNumber: 1 });
-orderSchema.index({ status: 1, createdAt: -1 });
-orderSchema.index({ 'deliveryAddress.pincode': 1 });
-orderSchema.index({ 'timing.estimatedDeliveryTime': 1 });
 
 module.exports = mongoose.model('Order', orderSchema);
