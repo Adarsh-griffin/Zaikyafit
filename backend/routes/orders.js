@@ -4,6 +4,12 @@ const Order = require('../models/Order');
 const CloudKitchen = require('../models/CloudKitchen');
 const User = require('../models/User');
 const authMiddleware = require('../middleware/auth');
+const {
+  getCoordinatesFromAddress,
+  extractPincode,
+  findNearbyKitchens,
+  isPeakHours
+} = require('../utils/geolocation');
 
 // POST /api/orders/diy-order - Save DIY recipe to user's cookbook
 router.post('/diy-order', authMiddleware, async (req, res) => {
