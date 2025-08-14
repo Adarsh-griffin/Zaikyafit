@@ -1134,6 +1134,15 @@ const Dashboard = () => {
           )}
         </div>
       </div>
+
+      {/* Order Modal */}
+      {showOrderModal && recipes[currentRecipeIndex] && (
+        <OrderComponent
+          recipe={recipes[currentRecipeIndex]}
+          onClose={() => setShowOrderModal(false)}
+          onOrderPlaced={handleOrderPlaced}
+        />
+      )}
     </div>
   );
 };
