@@ -82,6 +82,7 @@ app.use('/api/orders', orderRoutes);
 app.use('/api/cloud-kitchens', cloudKitchenRoutes);
 app.use('/api/delivery', deliveryRoutes);
 app.use('/api/menu', menuRoutes);
+app.use('/api/gemini', geminiRoutes);
 
 // Health check
 app.get('/api/health', (req, res) => {
