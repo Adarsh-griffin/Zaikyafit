@@ -14,6 +14,7 @@ const orderRoutes = require('./routes/orders');
 const cloudKitchenRoutes = require('./routes/cloudKitchens');
 const deliveryRoutes = require('./routes/delivery');
 const menuRoutes = require('./routes/menu');
+const geminiRoutes = require('./routes/gemini');
 
 const app = express();
 const server = http.createServer(app);
