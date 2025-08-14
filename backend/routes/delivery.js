@@ -1,504 +1,457 @@
 const express = require('express');
-const { body, validationResult } = require('express-validator');
-const DeliveryRequest = require('../models/DeliveryRequest');
-const Order = require('../models/Order');
-const User = require('../models/User');
-const { authenticate, authorize } = require('../middleware/auth');
-
 const router = express.Router();
+const Order = require('../models/Order');
+const DeliveryRequest = require('../models/DeliveryRequest');
+const User = require('../models/User');
+const CloudKitchen = require('../models/CloudKitchen');
+const authMiddleware = require('../middleware/auth');
+const { calculateDistance, findNearbyKitchens } = require('../utils/geolocation');
 
-// Get available delivery requests for delivery partner
-router.get('/requests/available', 
-  authenticate, 
-  authorize('delivery_partner'),
-  async (req, res) => {
-    try {
-      const { lat, lng, radius = 5 } = req.query;
+// GET /api/delivery/available-deliveries - Get available delivery requests for delivery partners
+router.get('/available-deliveries', authMiddleware, async (req, res) => {
+  try {
+    const deliveryPartnerId = req.user.id;
+    const { lat, lng, radius = 10 } = req.query;
 
-      if (!lat || !lng) {
-        return res.status(400).json({ 
-          message: 'Current location (lat, lng) is required' 
-        });
-      }
+    if (!lat || !lng) {
+      return res.status(400).json({
+        success: false,
+        message: 'Location coordinates are required'
+      });
+    }
 
-      const deliveryPartner = await User.findById(req.user._id);
-      
-      if (!deliveryPartner.deliveryPartnerData.isAvailable) {
-        return res.status(400).json({ 
-          message: 'You are currently not available for deliveries' 
-        });
-      }
+    // Find orders that need delivery partners
+    const availableOrders = await Order.find({
+      status: 'ready',
+      deliveryPartnerId: null,
+      type: 'chef'
+    })
+    .populate('cloudKitchenId', 'name address contactInfo')
+    .populate('userId', 'name phone')
+    .sort({ createdAt: 1 }); // Oldest first
 
-      // Find available delivery requests near the delivery partner
-      const availableRequests = await DeliveryRequest.aggregate([
-        {
-          $match: {
-            status: 'pending',
-            assignedTo: { $exists: false }
+    // Filter orders by distance and add distance info
+    const nearbyOrders = [];
+    const customerLat = parseFloat(lat);
+    const customerLng = parseFloat(lng);
+    const maxRadius = parseFloat(radius);
+
+    for (const order of availableOrders) {
+      if (order.cloudKitchenId && order.cloudKitchenId.address.coordinates) {
+        const kitchenCoords = order.cloudKitchenId.address.coordinates;
+        const distanceToKitchen = calculateDistance(
+          customerLat, customerLng,
+          kitchenCoords.lat, kitchenCoords.lng
+        );
+
+        if (distanceToKitchen <= maxRadius) {
+          // Estimate delivery distance (kitchen to customer)
+          let deliveryDistance = 5; // Default 5km if customer coords not available
+          if (order.customerLocation && order.customerLocation.coordinates) {
+            deliveryDistance = calculateDistance(
+              kitchenCoords.lat, kitchenCoords.lng,
+              order.customerLocation.coordinates.lat,
+              order.customerLocation.coordinates.lng
+            );
           }
-        },
-        {
-          $geoNear: {
-            near: {
-              type: 'Point',
-              coordinates: [parseFloat(lng), parseFloat(lat)]
-            },
-            distanceField: 'distanceFromPartner',
-            maxDistance: radius * 1000, // Convert km to meters
-            spherical: true
-          }
-        },
-        {
-          $sort: { priority: -1, createdAt: 1 }
-        },
-        {
-          $limit: 20
-        },
-        {
-          $lookup: {
-            from: 'orders',
-            localField: 'order',
-            foreignField: '_id',
-            as: 'orderDetails'
-          }
-        },
-        {
-          $lookup: {
-            from: 'cloudkitchens',
-            localField: 'cloudKitchen',
-            foreignField: '_id',
-            as: 'kitchenDetails'
-          }
+
+          nearbyOrders.push({
+            ...order.toObject(),
+            distanceToKitchen: parseFloat(distanceToKitchen.toFixed(2)),
+            deliveryDistance: parseFloat(deliveryDistance.toFixed(2)),
+            estimatedEarnings: calculateDeliveryEarnings(deliveryDistance, order.finalPrice || order.estimatedPrice),
+            estimatedTime: Math.round(deliveryDistance * 3 + 10) // 3 min/km + 10 min buffer
+          });
         }
-      ]);
-
-      res.json({ availableRequests });
-
-    } catch (error) {
-      console.error('Error fetching available delivery requests:', error);
-      res.status(500).json({ message: 'Server error fetching delivery requests' });
+      }
     }
+
+    // Sort by earnings potential and distance
+    nearbyOrders.sort((a, b) => {
+      const aScore = a.estimatedEarnings - (a.distanceToKitchen * 2);
+      const bScore = b.estimatedEarnings - (b.distanceToKitchen * 2);
+      return bScore - aScore;
+    });
+
+    res.json({
+      success: true,
+      orders: nearbyOrders,
+      count: nearbyOrders.length
+    });
+
+  } catch (error) {
+    console.error('Get available deliveries error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to fetch available deliveries',
+      error: error.message
+    });
   }
-);
+});
 
-// Accept delivery request
-router.post('/requests/:id/accept', 
-  authenticate, 
-  authorize('delivery_partner'),
-  async (req, res) => {
-    try {
-      const deliveryPartner = await User.findById(req.user._id);
-      
-      if (!deliveryPartner.deliveryPartnerData.isAvailable) {
-        return res.status(400).json({ 
-          message: 'You are currently not available for deliveries' 
-        });
-      }
+// POST /api/delivery/accept-delivery - Accept a delivery request
+router.post('/accept-delivery', authMiddleware, async (req, res) => {
+  try {
+    const deliveryPartnerId = req.user.id;
+    const { orderId, currentLocation } = req.body;
 
-      const deliveryRequest = await DeliveryRequest.findOne({
-        _id: req.params.id,
-        status: 'pending',
-        assignedTo: { $exists: false }
+    if (!orderId) {
+      return res.status(400).json({
+        success: false,
+        message: 'Order ID is required'
       });
-
-      if (!deliveryRequest) {
-        return res.status(404).json({ 
-          message: 'Delivery request not found or already assigned' 
-        });
-      }
-
-      // Assign delivery to partner
-      deliveryRequest.assignedTo = req.user._id;
-      deliveryRequest.updateStatus('accepted', 'Delivery accepted by partner');
-      
-      await deliveryRequest.save();
-
-      // Update order with delivery partner
-      await Order.findByIdAndUpdate(deliveryRequest.order, {
-        deliveryPartner: req.user._id
-      });
-
-      // Update delivery partner availability
-      await User.findByIdAndUpdate(req.user._id, {
-        'deliveryPartnerData.isAvailable': false
-      });
-
-      // Emit real-time updates
-      const io = req.app.get('io');
-      if (io) {
-        io.to(`order-${deliveryRequest.order}`).emit('delivery-assigned', {
-          deliveryPartner: {
-            name: deliveryPartner.name,
-            phone: deliveryPartner.phone,
-            vehicleType: deliveryPartner.deliveryPartnerData.vehicleType
-          },
-          estimatedArrival: new Date(Date.now() + 30 * 60000) // 30 minutes
-        });
-      }
-
-      res.json({
-        message: 'Delivery request accepted successfully',
-        deliveryRequest: await deliveryRequest.populate(['order', 'cloudKitchen'])
-      });
-
-    } catch (error) {
-      console.error('Error accepting delivery request:', error);
-      res.status(500).json({ message: 'Server error accepting delivery request' });
     }
-  }
-);
 
-// Get delivery partner's active deliveries
-router.get('/my-deliveries', 
-  authenticate, 
-  authorize('delivery_partner'),
-  async (req, res) => {
-    try {
-      const { status, page = 1, limit = 10 } = req.query;
+    // Find the order
+    const order = await Order.findById(orderId)
+      .populate('cloudKitchenId')
+      .populate('userId');
 
-      let query = { assignedTo: req.user._id };
-      
-      if (status) {
-        query.status = status;
-      } else {
-        // Default to active deliveries
-        query.status = { 
-          $in: ['accepted', 'heading_to_pickup', 'at_pickup', 'picked_up', 'heading_to_delivery', 'at_delivery'] 
-        };
-      }
+    if (!order) {
+      return res.status(404).json({
+        success: false,
+        message: 'Order not found'
+      });
+    }
 
-      const deliveries = await DeliveryRequest.find(query)
-        .populate({
-          path: 'order',
-          populate: {
-            path: 'customer',
-            select: 'name phone'
-          }
-        })
-        .populate('cloudKitchen', 'name address contactInfo')
-        .sort({ createdAt: -1 })
-        .skip((page - 1) * limit)
-        .limit(parseInt(limit));
+    if (order.status !== 'ready') {
+      return res.status(400).json({
+        success: false,
+        message: 'Order is not ready for pickup'
+      });
+    }
 
-      const total = await DeliveryRequest.countDocuments(query);
+    if (order.deliveryPartnerId) {
+      return res.status(400).json({
+        success: false,
+        message: 'Order already assigned to another delivery partner'
+      });
+    }
 
-      res.json({
-        deliveries,
-        pagination: {
-          page: parseInt(page),
-          limit: parseInt(limit),
-          total,
-          pages: Math.ceil(total / limit)
+    // Assign delivery partner to order
+    order.deliveryPartnerId = deliveryPartnerId;
+    order.status = 'picked_up';
+    order.pickedUpAt = new Date();
+
+    // Create delivery request entry
+    const deliveryRequest = new DeliveryRequest({
+      orderId: order._id,
+      deliveryPartnerId,
+      cloudKitchenId: order.cloudKitchenId._id,
+      customerId: order.userId._id,
+      pickupLocation: {
+        address: `${order.cloudKitchenId.address.street}, ${order.cloudKitchenId.address.city}`,
+        coordinates: order.cloudKitchenId.address.coordinates
+      },
+      deliveryLocation: {
+        address: order.deliveryAddress,
+        coordinates: order.customerLocation?.coordinates || null
+      },
+      currentLocation: currentLocation || null,
+      status: 'picked_up',
+      estimatedDeliveryTime: new Date(Date.now() + 30 * 60 * 1000), // 30 minutes from now
+      acceptedAt: new Date()
+    });
+
+    await Promise.all([order.save(), deliveryRequest.save()]);
+
+    // Notify customer and kitchen via Socket.IO
+    const io = req.app.get('io');
+    if (io) {
+      // Notify customer
+      io.to(`user-${order.userId._id}`).emit('delivery-assigned', {
+        orderId: order._id,
+        deliveryPartner: {
+          id: deliveryPartnerId,
+          name: req.user.name || 'Delivery Partner'
+        },
+        estimatedDeliveryTime: deliveryRequest.estimatedDeliveryTime
+      });
+
+      // Notify kitchen
+      io.to(`kitchen-${order.cloudKitchenId._id}`).emit('order-picked-up', {
+        orderId: order._id,
+        deliveryPartner: {
+          id: deliveryPartnerId,
+          name: req.user.name || 'Delivery Partner'
         }
       });
-
-    } catch (error) {
-      console.error('Error fetching delivery partner deliveries:', error);
-      res.status(500).json({ message: 'Server error fetching deliveries' });
     }
+
+    res.json({
+      success: true,
+      message: 'Delivery accepted successfully!',
+      order,
+      deliveryRequest
+    });
+
+  } catch (error) {
+    console.error('Accept delivery error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to accept delivery',
+      error: error.message
+    });
   }
-);
+});
 
-// Update delivery status
-router.put('/requests/:id/status', 
-  authenticate, 
-  authorize('delivery_partner'),
-  [
-    body('status').isIn([
-      'heading_to_pickup', 'at_pickup', 'picked_up', 
-      'heading_to_delivery', 'at_delivery', 'delivered', 'failed'
-    ]).withMessage('Invalid status'),
-    body('note').optional().isLength({ max: 500 }).withMessage('Note too long'),
-    body('location.lat').optional().isNumeric().withMessage('Invalid latitude'),
-    body('location.lng').optional().isNumeric().withMessage('Invalid longitude')
-  ],
-  async (req, res) => {
-    try {
-      const errors = validationResult(req);
-      if (!errors.isEmpty()) {
-        return res.status(400).json({
-          message: 'Validation failed',
-          errors: errors.array()
-        });
-      }
+// GET /api/delivery/my-deliveries - Get delivery partner's current and past deliveries
+router.get('/my-deliveries', authMiddleware, async (req, res) => {
+  try {
+    const deliveryPartnerId = req.user.id;
+    const { status, page = 1, limit = 10 } = req.query;
 
-      const { status, note, location, deliveryCode } = req.body;
+    const filter = { deliveryPartnerId };
+    if (status) filter.status = status;
 
-      const deliveryRequest = await DeliveryRequest.findOne({
-        _id: req.params.id,
-        assignedTo: req.user._id
-      });
-
-      if (!deliveryRequest) {
-        return res.status(404).json({ 
-          message: 'Delivery request not found or not assigned to you' 
-        });
-      }
-
-      // Update delivery status
-      deliveryRequest.updateStatus(status, note || '', location);
-
-      // Update location if provided
-      if (location && location.lat && location.lng) {
-        deliveryRequest.updateLocation(location.lat, location.lng);
-      }
-
-      // Handle specific status updates
-      if (status === 'delivered') {
-        if (deliveryCode && deliveryCode !== deliveryRequest.verification.deliveryCode) {
-          return res.status(400).json({ message: 'Invalid delivery code' });
+    const deliveries = await DeliveryRequest.find(filter)
+      .populate({
+        path: 'orderId',
+        populate: {
+          path: 'userId cloudKitchenId',
+          select: 'name phone address contactInfo'
         }
+      })
+      .sort({ createdAt: -1 })
+      .limit(limit * 1)
+      .skip((page - 1) * limit);
 
-        // Update order status
-        await Order.findByIdAndUpdate(deliveryRequest.order, {
-          $set: { status: 'delivered' },
-          $push: {
-            statusHistory: {
-              status: 'delivered',
-              timestamp: new Date(),
-              note: 'Order delivered successfully',
-              updatedBy: req.user._id
-            }
-          },
-          'timing.deliveredAt': new Date()
-        });
+    const total = await DeliveryRequest.countDocuments(filter);
 
-        // Update delivery partner stats
-        await User.findByIdAndUpdate(req.user._id, {
-          $inc: { 
-            'deliveryPartnerData.totalDeliveries': 1,
-            'deliveryPartnerData.earnings.today': deliveryRequest.pricing.total,
-            'deliveryPartnerData.earnings.total': deliveryRequest.pricing.total
-          },
-          'deliveryPartnerData.isAvailable': true // Make available again
-        });
-
-      } else if (status === 'failed') {
-        // Handle failed delivery
-        await Order.findByIdAndUpdate(deliveryRequest.order, {
-          status: 'cancelled',
-          $push: {
-            statusHistory: {
-              status: 'cancelled',
-              timestamp: new Date(),
-              note: 'Delivery failed: ' + (note || ''),
-              updatedBy: req.user._id
-            }
-          }
-        });
-
-        // Make delivery partner available again
-        await User.findByIdAndUpdate(req.user._id, {
-          'deliveryPartnerData.isAvailable': true
-        });
+    res.json({
+      success: true,
+      deliveries,
+      pagination: {
+        page: parseInt(page),
+        limit: parseInt(limit),
+        total,
+        pages: Math.ceil(total / limit)
       }
+    });
 
-      await deliveryRequest.save();
-
-      // Emit real-time updates
-      const io = req.app.get('io');
-      if (io) {
-        io.to(`order-${deliveryRequest.order}`).emit('delivery-status-update', {
-          status,
-          location,
-          timestamp: new Date(),
-          note
-        });
-      }
-
-      res.json({
-        message: 'Delivery status updated successfully',
-        deliveryRequest
-      });
-
-    } catch (error) {
-      console.error('Error updating delivery status:', error);
-      res.status(500).json({ message: 'Server error updating delivery status' });
-    }
+  } catch (error) {
+    console.error('Get my deliveries error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to fetch deliveries',
+      error: error.message
+    });
   }
-);
+});
 
-// Get delivery partner earnings
-router.get('/earnings', 
-  authenticate, 
-  authorize('delivery_partner'),
-  async (req, res) => {
-    try {
-      const { period = 'today' } = req.query;
-      
-      let startDate;
-      const endDate = new Date();
+// PUT /api/delivery/:deliveryId/update-location - Update delivery partner location
+router.put('/:deliveryId/update-location', authMiddleware, async (req, res) => {
+  try {
+    const { deliveryId } = req.params;
+    const { currentLocation } = req.body;
+    const deliveryPartnerId = req.user.id;
 
-      switch (period) {
-        case 'today':
-          startDate = new Date();
-          startDate.setHours(0, 0, 0, 0);
-          break;
-        case 'week':
-          startDate = new Date();
-          startDate.setDate(startDate.getDate() - 7);
-          break;
-        case 'month':
-          startDate = new Date();
-          startDate.setMonth(startDate.getMonth() - 1);
-          break;
-        default:
-          startDate = new Date();
-          startDate.setHours(0, 0, 0, 0);
-      }
-
-      const deliveries = await DeliveryRequest.find({
-        assignedTo: req.user._id,
-        status: 'delivered',
-        'timing.deliveredAt': { $gte: startDate, $lte: endDate }
+    if (!currentLocation || !currentLocation.lat || !currentLocation.lng) {
+      return res.status(400).json({
+        success: false,
+        message: 'Valid location coordinates are required'
       });
-
-      const totalEarnings = deliveries.reduce((sum, delivery) => sum + delivery.pricing.total, 0);
-      const totalTips = deliveries.reduce((sum, delivery) => sum + (delivery.pricing.tip || 0), 0);
-      const totalDeliveries = deliveries.length;
-
-      const user = await User.findById(req.user._id);
-      const overallStats = user.deliveryPartnerData.earnings || {};
-
-      res.json({
-        period,
-        earnings: {
-          total: totalEarnings,
-          tips: totalTips,
-          base: totalEarnings - totalTips,
-          deliveries: totalDeliveries,
-          averagePerDelivery: totalDeliveries > 0 ? totalEarnings / totalDeliveries : 0
-        },
-        overallStats,
-        deliveries
-      });
-
-    } catch (error) {
-      console.error('Error fetching delivery earnings:', error);
-      res.status(500).json({ message: 'Server error fetching earnings' });
     }
-  }
-);
 
-// Update delivery partner location
-router.put('/location', 
-  authenticate, 
-  authorize('delivery_partner'),
-  [
-    body('lat').isNumeric().withMessage('Latitude is required'),
-    body('lng').isNumeric().withMessage('Longitude is required')
-  ],
-  async (req, res) => {
-    try {
-      const errors = validationResult(req);
-      if (!errors.isEmpty()) {
-        return res.status(400).json({
-          message: 'Validation failed',
-          errors: errors.array()
-        });
-      }
+    const deliveryRequest = await DeliveryRequest.findOne({
+      _id: deliveryId,
+      deliveryPartnerId
+    }).populate('orderId');
 
-      const { lat, lng } = req.body;
-
-      await User.findByIdAndUpdate(req.user._id, {
-        'deliveryPartnerData.currentLocation': { lat, lng }
+    if (!deliveryRequest) {
+      return res.status(404).json({
+        success: false,
+        message: 'Delivery request not found'
       });
+    }
 
-      // Update location in active delivery requests
-      await DeliveryRequest.updateMany(
-        { 
-          assignedTo: req.user._id, 
-          status: { $in: ['accepted', 'heading_to_pickup', 'picked_up', 'heading_to_delivery'] }
-        },
-        {
-          $set: {
-            'currentLocation.lat': lat,
-            'currentLocation.lng': lng,
-            'currentLocation.lastUpdated': new Date()
-          },
-          $push: {
-            trackingHistory: {
-              lat,
-              lng,
-              timestamp: new Date()
-            }
-          }
-        }
+    // Update location
+    deliveryRequest.currentLocation = currentLocation;
+    deliveryRequest.locationUpdatedAt = new Date();
+
+    // Calculate distance to delivery location if available
+    if (deliveryRequest.deliveryLocation.coordinates) {
+      const distanceToDelivery = calculateDistance(
+        currentLocation.lat, currentLocation.lng,
+        deliveryRequest.deliveryLocation.coordinates.lat,
+        deliveryRequest.deliveryLocation.coordinates.lng
       );
-
-      res.json({ message: 'Location updated successfully' });
-
-    } catch (error) {
-      console.error('Error updating delivery partner location:', error);
-      res.status(500).json({ message: 'Server error updating location' });
+      
+      // Update ETA based on distance
+      const estimatedMinutes = Math.round(distanceToDelivery * 3); // 3 min per km
+      deliveryRequest.estimatedDeliveryTime = new Date(Date.now() + estimatedMinutes * 60 * 1000);
     }
+
+    await deliveryRequest.save();
+
+    // Notify customer of location update
+    const io = req.app.get('io');
+    if (io && deliveryRequest.orderId) {
+      io.to(`user-${deliveryRequest.customerId}`).emit('delivery-location-update', {
+        orderId: deliveryRequest.orderId._id,
+        deliveryPartnerId,
+        currentLocation,
+        estimatedDeliveryTime: deliveryRequest.estimatedDeliveryTime
+      });
+    }
+
+    res.json({
+      success: true,
+      message: 'Location updated successfully',
+      deliveryRequest
+    });
+
+  } catch (error) {
+    console.error('Update delivery location error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to update location',
+      error: error.message
+    });
   }
-);
+});
 
-// Get nearby orders for delivery partners
-router.get('/nearby-orders', 
-  authenticate, 
-  authorize('delivery_partner'),
-  async (req, res) => {
-    try {
-      const { lat, lng, radius = 10 } = req.query;
+// PUT /api/delivery/:deliveryId/complete - Mark delivery as completed
+router.put('/:deliveryId/complete', authMiddleware, async (req, res) => {
+  try {
+    const { deliveryId } = req.params;
+    const { deliveryProof } = req.body; // Optional: photo or signature
+    const deliveryPartnerId = req.user.id;
 
-      if (!lat || !lng) {
-        return res.status(400).json({ 
-          message: 'Current location (lat, lng) is required' 
-        });
+    const deliveryRequest = await DeliveryRequest.findOne({
+      _id: deliveryId,
+      deliveryPartnerId
+    }).populate('orderId');
+
+    if (!deliveryRequest) {
+      return res.status(404).json({
+        success: false,
+        message: 'Delivery request not found'
+      });
+    }
+
+    if (deliveryRequest.status === 'delivered') {
+      return res.status(400).json({
+        success: false,
+        message: 'Delivery already completed'
+      });
+    }
+
+    // Update delivery request
+    deliveryRequest.status = 'delivered';
+    deliveryRequest.deliveredAt = new Date();
+    if (deliveryProof) {
+      deliveryRequest.deliveryProof = deliveryProof;
+    }
+
+    // Update order status
+    const order = await Order.findById(deliveryRequest.orderId._id);
+    if (order) {
+      order.status = 'delivered';
+      order.deliveredAt = new Date();
+      await order.save();
+    }
+
+    await deliveryRequest.save();
+
+    // Calculate earnings
+    const earnings = calculateDeliveryEarnings(
+      deliveryRequest.distance || 5,
+      order?.finalPrice || order?.estimatedPrice || 0
+    );
+
+    // Notify customer and kitchen
+    const io = req.app.get('io');
+    if (io) {
+      // Notify customer
+      io.to(`user-${deliveryRequest.customerId}`).emit('order-delivered', {
+        orderId: deliveryRequest.orderId._id,
+        deliveredAt: deliveryRequest.deliveredAt
+      });
+
+      // Notify kitchen
+      io.to(`kitchen-${deliveryRequest.cloudKitchenId}`).emit('delivery-completed', {
+        orderId: deliveryRequest.orderId._id,
+        deliveredAt: deliveryRequest.deliveredAt
+      });
+    }
+
+    res.json({
+      success: true,
+      message: 'Delivery completed successfully!',
+      deliveryRequest,
+      earnings
+    });
+
+  } catch (error) {
+    console.error('Complete delivery error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to complete delivery',
+      error: error.message
+    });
+  }
+});
+
+// Helper function to calculate delivery earnings
+function calculateDeliveryEarnings(distance, orderValue) {
+  const baseEarning = 40; // Base earning per delivery
+  const perKmRate = 8; // ₹8 per km
+  const incentive = orderValue > 500 ? 20 : 0; // Bonus for high-value orders
+  
+  return Math.round(baseEarning + (distance * perKmRate) + incentive);
+}
+
+// GET /api/delivery/earnings - Get delivery partner earnings summary
+router.get('/earnings', authMiddleware, async (req, res) => {
+  try {
+    const deliveryPartnerId = req.user.id;
+    const { startDate, endDate } = req.query;
+
+    const dateFilter = {};
+    if (startDate && endDate) {
+      dateFilter.deliveredAt = {
+        $gte: new Date(startDate),
+        $lte: new Date(endDate)
+      };
+    }
+
+    const deliveries = await DeliveryRequest.find({
+      deliveryPartnerId,
+      status: 'delivered',
+      ...dateFilter
+    }).populate('orderId', 'finalPrice estimatedPrice');
+
+    let totalEarnings = 0;
+    let totalDeliveries = deliveries.length;
+    let totalDistance = 0;
+
+    deliveries.forEach(delivery => {
+      const orderValue = delivery.orderId?.finalPrice || delivery.orderId?.estimatedPrice || 0;
+      const distance = delivery.distance || 5;
+      totalDistance += distance;
+      totalEarnings += calculateDeliveryEarnings(distance, orderValue);
+    });
+
+    res.json({
+      success: true,
+      earnings: {
+        total: totalEarnings,
+        deliveries: totalDeliveries,
+        distance: parseFloat(totalDistance.toFixed(2)),
+        averagePerDelivery: totalDeliveries > 0 ? Math.round(totalEarnings / totalDeliveries) : 0,
+        period: { startDate, endDate }
       }
+    });
 
-      // Find orders that are ready for pickup and within radius
-      const nearbyOrders = await DeliveryRequest.aggregate([
-        {
-          $match: {
-            status: 'pending',
-            assignedTo: { $exists: false }
-          }
-        },
-        {
-          $geoNear: {
-            near: {
-              type: 'Point',
-              coordinates: [parseFloat(lng), parseFloat(lat)]
-            },
-            distanceField: 'distance',
-            maxDistance: radius * 1000,
-            spherical: true
-          }
-        },
-        {
-          $lookup: {
-            from: 'orders',
-            localField: 'order',
-            foreignField: '_id',
-            as: 'orderDetails'
-          }
-        },
-        {
-          $lookup: {
-            from: 'cloudkitchens',
-            localField: 'cloudKitchen',
-            foreignField: '_id',
-            as: 'kitchenDetails'
-          }
-        },
-        {
-          $sort: { priority: -1, 'pricing.total': -1, createdAt: 1 }
-        },
-        {
-          $limit: 15
-        }
-      ]);
-
-      res.json({ nearbyOrders });
-
-    } catch (error) {
-      console.error('Error fetching nearby orders:', error);
-      res.status(500).json({ message: 'Server error fetching nearby orders' });
-    }
+  } catch (error) {
+    console.error('Get earnings error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to fetch earnings',
+      error: error.message
+    });
   }
-);
+});
 
 module.exports = router;
