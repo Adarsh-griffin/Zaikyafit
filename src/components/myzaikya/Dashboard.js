@@ -46,6 +46,8 @@ const Dashboard = () => {
   const [cameraError, setCameraError] = useState('');
   const [isDetectingIngredients, setIsDetectingIngredients] = useState(false);
   const [detectedIngredients, setDetectedIngredients] = useState([]);
+  const [showOrderModal, setShowOrderModal] = useState(false);
+  const [orderSuccessMessage, setOrderSuccessMessage] = useState('');
   const navigate = useNavigate();
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
