@@ -24,7 +24,8 @@
     "morgan": "^1.10.0",
     "express-validator": "^7.0.1",
     "axios": "^1.6.0",
-    "geolocation-utils": "^1.2.3"
+    "geolocation-utils": "^1.2.3",
+    "@google/generative-ai": "^0.21.0"
   },
   "devDependencies": {
     "nodemon": "^3.0.1",
