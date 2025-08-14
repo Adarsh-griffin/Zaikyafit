@@ -105,6 +105,11 @@ const cloudKitchenSchema = new mongoose.Schema({
     estimatedTime: Number // in minutes
   }],
   // Kitchen status
+  status: {
+    type: String,
+    enum: ['online', 'offline', 'busy'],
+    default: 'online'
+  },
   isActive: {
     type: Boolean,
     default: true
