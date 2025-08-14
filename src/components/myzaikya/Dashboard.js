@@ -990,6 +990,14 @@ const Dashboard = () => {
                   </div>
                   <div className="flex space-x-3">
                     <button
+                      onClick={handleOrderClick}
+                      className="p-3 bg-orange-500 text-white rounded-xl hover:bg-orange-600 transition"
+                      title="Place order"
+                      data-testid="place-order-button"
+                    >
+                      <ShoppingCart size={20} />
+                    </button>
+                    <button
                       onClick={refreshRecipe}
                       className="p-3 bg-gray-100 rounded-xl hover:bg-gray-200"
                       title="Try another recipe"
