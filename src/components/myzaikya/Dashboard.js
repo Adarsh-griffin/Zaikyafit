@@ -507,6 +507,25 @@ const Dashboard = () => {
     }
   };
 
+  // Order placement functions
+  const handleOrderClick = () => {
+    if (recipes.length === 0 || !recipes[currentRecipeIndex]) {
+      setError('Please generate a recipe first');
+      return;
+    }
+    setShowOrderModal(true);
+  };
+
+  const handleOrderPlaced = (orderData) => {
+    setOrderSuccessMessage(`Order placed successfully! Order ID: ${orderData.id || orderData._id}`);
+    setShowOrderModal(false);
+
+    // Clear success message after 5 seconds
+    setTimeout(() => {
+      setOrderSuccessMessage('');
+    }, 5000);
+  };
+
   // Navigation functions
   const UserPreferencesPage = () => {
     if (isGuestMode) {
