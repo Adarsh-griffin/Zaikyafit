@@ -60,7 +60,7 @@ router.post('/diy-order', authenticate, async (req, res) => {
 });
 
 // POST /api/orders/chef-order - Create chef order and find cloud kitchens
-router.post('/chef-order', authMiddleware, async (req, res) => {
+router.post('/chef-order', authenticate, async (req, res) => {
   try {
     const userId = req.user.id;
     const { recipe, deliveryAddress, phone, specialInstructions, estimatedPrice } = req.body;
@@ -184,7 +184,7 @@ router.post('/chef-order', authMiddleware, async (req, res) => {
 });
 
 // GET /api/orders/my-orders - Get user's orders
-router.get('/my-orders', authMiddleware, async (req, res) => {
+router.get('/my-orders', authenticate, async (req, res) => {
   try {
     const userId = req.user.id;
     const { type, status, page = 1, limit = 10 } = req.query;
@@ -224,7 +224,7 @@ router.get('/my-orders', authMiddleware, async (req, res) => {
 });
 
 // PUT /api/orders/:orderId/accept - Cloud kitchen accepts order
-router.put('/:orderId/accept', authMiddleware, async (req, res) => {
+router.put('/:orderId/accept', authenticate, async (req, res) => {
   try {
     const { orderId } = req.params;
     const kitchenOwnerId = req.user.id;
@@ -289,7 +289,7 @@ router.put('/:orderId/accept', authMiddleware, async (req, res) => {
 });
 
 // PUT /api/orders/:orderId/update-status - Update order status
-router.put('/:orderId/update-status', authMiddleware, async (req, res) => {
+router.put('/:orderId/update-status', authenticate, async (req, res) => {
   try {
     const { orderId } = req.params;
     const { status, estimatedDeliveryTime } = req.body;
@@ -348,7 +348,7 @@ router.put('/:orderId/update-status', authMiddleware, async (req, res) => {
 });
 
 // GET /api/orders/kitchen-orders - Get orders for cloud kitchen
-router.get('/kitchen-orders', authMiddleware, async (req, res) => {
+router.get('/kitchen-orders', authenticate, async (req, res) => {
   try {
     const kitchenOwnerId = req.user.id;
     
@@ -403,7 +403,7 @@ router.get('/kitchen-orders', authMiddleware, async (req, res) => {
 });
 
 // DELETE /api/orders/:orderId - Cancel order
-router.delete('/:orderId', authMiddleware, async (req, res) => {
+router.delete('/:orderId', authenticate, async (req, res) => {
   try {
     const { orderId } = req.params;
     const userId = req.user.id;
