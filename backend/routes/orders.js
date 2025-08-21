@@ -12,7 +12,7 @@ const {
 } = require('../utils/geolocation');
 
 // POST /api/orders/diy-order - Save DIY recipe to user's cookbook
-router.post('/diy-order', authMiddleware, async (req, res) => {
+router.post('/diy-order', authenticate, async (req, res) => {
   try {
     const userId = req.user.id;
     const { recipe, specialInstructions } = req.body;
