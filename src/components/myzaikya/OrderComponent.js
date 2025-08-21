@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Clock, DollarSign, Users, ChefHat, Utensils, MapPin, AlertCircle } from 'lucide-react';
 import axios from 'axios';
+import { API_BASE_URL } from '../../utils/api';
 
 const OrderComponent = ({ recipe, onClose, onOrderPlaced }) => {
   const [orderType, setOrderType] = useState(''); // 'diy' or 'chef'
