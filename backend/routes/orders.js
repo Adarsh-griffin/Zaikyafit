@@ -3,7 +3,7 @@ const router = express.Router();
 const Order = require('../models/Order');
 const CloudKitchen = require('../models/CloudKitchen');
 const User = require('../models/User');
-const authMiddleware = require('../middleware/auth');
+const { authenticate } = require('../middleware/auth');
 const {
   getCoordinatesFromAddress,
   extractPincode,
