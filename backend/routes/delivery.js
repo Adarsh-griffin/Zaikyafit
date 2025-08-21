@@ -8,7 +8,7 @@ const { authenticate } = require('../middleware/auth');
 const { calculateDistance, findNearbyKitchens } = require('../utils/geolocation');
 
 // GET /api/delivery/available-deliveries - Get available delivery requests for delivery partners
-router.get('/available-deliveries', authMiddleware, async (req, res) => {
+router.get('/available-deliveries', authenticate, async (req, res) => {
   try {
     const deliveryPartnerId = req.user.id;
     const { lat, lng, radius = 10 } = req.query;
@@ -90,7 +90,7 @@ router.get('/available-deliveries', authMiddleware, async (req, res) => {
 });
 
 // POST /api/delivery/accept-delivery - Accept a delivery request
-router.post('/accept-delivery', authMiddleware, async (req, res) => {
+router.post('/accept-delivery', authenticate, async (req, res) => {
   try {
     const deliveryPartnerId = req.user.id;
     const { orderId, currentLocation } = req.body;
@@ -196,7 +196,7 @@ router.post('/accept-delivery', authMiddleware, async (req, res) => {
 });
 
 // GET /api/delivery/my-deliveries - Get delivery partner's current and past deliveries
-router.get('/my-deliveries', authMiddleware, async (req, res) => {
+router.get('/my-deliveries', authenticate, async (req, res) => {
   try {
     const deliveryPartnerId = req.user.id;
     const { status, page = 1, limit = 10 } = req.query;
@@ -240,7 +240,7 @@ router.get('/my-deliveries', authMiddleware, async (req, res) => {
 });
 
 // PUT /api/delivery/:deliveryId/update-location - Update delivery partner location
-router.put('/:deliveryId/update-location', authMiddleware, async (req, res) => {
+router.put('/:deliveryId/update-location', authenticate, async (req, res) => {
   try {
     const { deliveryId } = req.params;
     const { currentLocation } = req.body;
@@ -312,7 +312,7 @@ router.put('/:deliveryId/update-location', authMiddleware, async (req, res) => {
 });
 
 // PUT /api/delivery/:deliveryId/complete - Mark delivery as completed
-router.put('/:deliveryId/complete', authMiddleware, async (req, res) => {
+router.put('/:deliveryId/complete', authenticate, async (req, res) => {
   try {
     const { deliveryId } = req.params;
     const { deliveryProof } = req.body; // Optional: photo or signature
@@ -403,7 +403,7 @@ function calculateDeliveryEarnings(distance, orderValue) {
 }
 
 // GET /api/delivery/earnings - Get delivery partner earnings summary
-router.get('/earnings', authMiddleware, async (req, res) => {
+router.get('/earnings', authenticate, async (req, res) => {
   try {
     const deliveryPartnerId = req.user.id;
     const { startDate, endDate } = req.query;
