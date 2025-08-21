@@ -365,7 +365,7 @@ const Dashboard = () => {
           (mealType && userData.calorieSplit[mealType] ? `${userData.calorieSplit[mealType]} calories for ${mealType}` : 'balanced')
       };
 
-      const geminiRes = await axios.post('http://localhost:5000/api/gemini/generate-recipe', geminiPromptData, { // Changed endpoint
+      const geminiRes = await axios.post(`${API_BASE_URL}/api/gemini/generate-recipe`, geminiPromptData, { // Changed endpoint
         timeout: 20000 // Increased timeout for generative model, as it can take longer
       });
 
