@@ -78,7 +78,7 @@ const OrderComponent = ({ recipe, onClose, onOrderPlaced }) => {
         setSuccess('Recipe saved to your cookbook! You can start cooking anytime.');
       } else {
         // Chef order - create order request
-        response = await axios.post('http://localhost:5000/api/orders/chef-order', orderData, {
+        response = await axios.post(`${API_BASE_URL}/api/orders/chef-order`, orderData, {
           headers: { Authorization: `Bearer ${token}` }
         });
         setSuccess('Order request sent to nearby cloud kitchens! You will be notified when a chef accepts.');
