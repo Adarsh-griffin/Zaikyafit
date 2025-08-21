@@ -4,7 +4,7 @@ const Order = require('../models/Order');
 const DeliveryRequest = require('../models/DeliveryRequest');
 const User = require('../models/User');
 const CloudKitchen = require('../models/CloudKitchen');
-const authMiddleware = require('../middleware/auth');
+const { authenticate } = require('../middleware/auth');
 const { calculateDistance, findNearbyKitchens } = require('../utils/geolocation');
 
 // GET /api/delivery/available-deliveries - Get available delivery requests for delivery partners
