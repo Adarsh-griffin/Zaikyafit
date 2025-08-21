@@ -166,7 +166,7 @@ const Dashboard = () => {
       return;
     }
     try {
-      const res = await axios.get(`http://localhost:5000/api/spoonacular/ingredients?query=${query}`);
+      const res = await axios.get(`${API_BASE_URL}/api/spoonacular/ingredients?query=${query}`);
 
       const safeIngredients = res.data.filter(ingredient => {
         const ingredientName = ingredient.name.toLowerCase();
