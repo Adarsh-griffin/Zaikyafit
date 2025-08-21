@@ -72,7 +72,7 @@ const OrderComponent = ({ recipe, onClose, onOrderPlaced }) => {
       
       if (orderType === 'diy') {
         // DIY order - just save to user's recipe book
-        response = await axios.post('http://localhost:5000/api/orders/diy-order', orderData, {
+        response = await axios.post(`${API_BASE_URL}/api/orders/diy-order`, orderData, {
           headers: { Authorization: `Bearer ${token}` }
         });
         setSuccess('Recipe saved to your cookbook! You can start cooking anytime.');
