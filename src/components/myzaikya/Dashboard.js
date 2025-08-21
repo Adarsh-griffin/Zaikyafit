@@ -50,6 +50,7 @@ const Dashboard = () => {
   const [detectedIngredients, setDetectedIngredients] = useState([]);
   const [showOrderModal, setShowOrderModal] = useState(false);
   const [orderSuccessMessage, setOrderSuccessMessage] = useState('');
+  const [activeTab, setActiveTab] = useState('custom'); // 'custom' or 'premade'
   const navigate = useNavigate();
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
