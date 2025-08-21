@@ -6,6 +6,7 @@ import { UserCircle, Camera, CameraOff, Loader2, Heart, ShoppingCart } from 'luc
 import { useNavigate } from "react-router-dom";
 import BackButton from '../BackButton';
 import OrderComponent from './OrderComponent';
+import PreMadeDishes from './PreMadeDishes';
 import { API_BASE_URL } from '../../utils/api';
 import mainBg from "../../assests/main-bg.png";
 import bgimg2 from "../../assests/bgimg2.jpg";
