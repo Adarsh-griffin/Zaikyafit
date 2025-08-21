@@ -69,4 +69,5 @@ export const authenticatedRequest = async (endpoint, options = {}) => {
   });
 };
 
-export default { API_BASE_URL, apiRequest, authenticatedRequest };
+const apiUtils = { API_BASE_URL, apiRequest, authenticatedRequest };
+export default apiUtils;
