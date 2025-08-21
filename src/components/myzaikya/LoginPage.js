@@ -5,6 +5,7 @@ import mainBg from "../../assests/main-bg.png";
 import animation from "../../assests/Animation - 1744640068591.gif";
 import bgimg2 from "../../assests/bgimg2.jpg";
 import BackButton from '../BackButton';
+import { apiRequest } from '../../utils/api';
 
 export default function LoginPage() {
   const navigate = useNavigate();
