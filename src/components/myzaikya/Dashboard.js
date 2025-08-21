@@ -328,7 +328,7 @@ const Dashboard = () => {
 
       // --- First try Spoonacular API ---
       try { // Wrap Spoonacular call in its own try/catch for clearer fallback
-        const spoonacularRes = await axios.post('http://localhost:5000/api/spoonacular/generate-recipes', {
+        const spoonacularRes = await axios.post(`${API_BASE_URL}/api/spoonacular/generate-recipes`, {
           ingredients: selectedIngredients,
           mealType,
           // Convert 'non-vegetarian' to empty string for Spoonacular if it doesn't support it
