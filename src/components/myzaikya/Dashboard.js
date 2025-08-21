@@ -605,13 +605,7 @@ const Dashboard = () => {
           overflowY: 'hidden'
         }} className="relative z-10 flex flex-col px-10 py-8 h-full">
 
-          <div className="space-y-6 overflow-y-auto pr-2" style={{
-            scrollbarWidth: 'none',
-            msOverflowStyle: 'none',
-            '&::-webkit-scrollbar': {
-              display: 'none'
-            }
-          }}>
+          <div className="space-y-6 overflow-y-auto pr-2 scrollbar-hide">
             {/* Search Input */}
             <div>
               <label className="block text-lg font-semibold text-gray-700 mb-2">Search Ingredients</label>
