@@ -26,7 +26,8 @@
     "start:backend": "cd backend && npm run dev",
     "start:fullstack": "concurrently \"npm run start:backend\" \"npm start\"",
     "install:backend": "cd backend && npm install",
-    "setup": "npm install && npm run install:backend"
+    "setup": "npm install && npm run install:backend",
+    "dev": "npm run start:fullstack"
   },
   "eslintConfig": {
     "extends": [
