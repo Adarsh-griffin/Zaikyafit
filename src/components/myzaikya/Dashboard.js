@@ -251,7 +251,7 @@ const Dashboard = () => {
       formData.append('image', blob, 'capture.jpg');
 
       // Send to backend for Google Vision processing
-      const response = await axios.post('http://localhost:5000/api/vision/detect-ingredients', formData, {
+      const response = await axios.post(`${API_BASE_URL}/api/vision/detect-ingredients`, formData, {
         headers: {
           'Content-Type': 'multipart/form-data'
         },
