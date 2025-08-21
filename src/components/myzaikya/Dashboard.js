@@ -2,16 +2,29 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link } from "react-router-dom";
 import axios from 'axios';
 import { motion } from 'framer-motion';
-import { UserCircle, Camera, CameraOff, Loader2 } from 'lucide-react';
+import { UserCircle, Camera, CameraOff, Loader2, Heart, ShoppingCart } from 'lucide-react';
 import { useNavigate } from "react-router-dom";
-import mainBg from "../assests/main-bg.png";
-import bgimg2 from "../assests/bgimg2.jpg";
-import bgimg3 from "../assests/bgimg3.jpg";
-import zaikyafittext from "../assests/zaikyafittext.png";
+import BackButton from '../BackButton';
+import OrderComponent from './OrderComponent';
+import PreMadeDishes from './PreMadeDishes';
+import { API_BASE_URL } from '../../utils/api';
+import mainBg from "../../assests/main-bg.png";
+import bgimg2 from "../../assests/bgimg2.jpg";
+import bgimg3 from "../../assests/bgimg3.jpg";
+import zaikyafittext from "../../assests/zaikyafittext.png";
 //import { refreshRecipe, addToFavorites, toggleStepCompletion } from '../utils/recipeFunctions';
 
 
 const Dashboard = () => {
+  // Guest mode state
+  const [isGuestMode, setIsGuestMode] = useState(false);
+  const [guestData, setGuestData] = useState({
+    name: 'Guest User',
+    preferences: [],
+    favorites: [],
+    recentRecipes: []
+  });
+
   // State declarations
   const [allIngredients, setAllIngredients] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
@@ -35,9 +48,51 @@ const Dashboard = () => {
   const [cameraError, setCameraError] = useState('');
   const [isDetectingIngredients, setIsDetectingIngredients] = useState(false);
   const [detectedIngredients, setDetectedIngredients] = useState([]);
+  const [showOrderModal, setShowOrderModal] = useState(false);
+  const [orderSuccessMessage, setOrderSuccessMessage] = useState('');
+  const [activeTab, setActiveTab] = useState('custom'); // 'custom' or 'premade'
   const navigate = useNavigate();
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
+
+  // Check authentication and guest mode
+  useEffect(() => {
+    const token = localStorage.getItem('token');
+    const guestMode = localStorage.getItem('guestMode');
+    const bmiData = localStorage.getItem('bmiData');
+    const userPreferences = localStorage.getItem('userPreferences');
+
+    if (guestMode === 'true' && !token) {
+      // Guest mode - check if guest has completed BMI and allergies
+      setIsGuestMode(true);
+      const savedGuestData = JSON.parse(localStorage.getItem('guestData')) || guestData;
+      setGuestData(savedGuestData);
+
+      // For guests, allow dashboard access if they have completed BMI and preferences
+      if (!bmiData) {
+        navigate('/bmi-entry');
+        return;
+      }
+      if (!userPreferences) {
+        navigate('/allergies');
+        return;
+      }
+    } else if (!token) {
+      // No token and no guest mode, redirect to login
+      navigate('/login');
+      return;
+    } else {
+      // Logged in user - enforce full flow
+      if (!bmiData) {
+        navigate('/bmi-entry');
+        return;
+      }
+      if (!userPreferences) {
+        navigate('/allergies');
+        return;
+      }
+    }
+  }, [navigate, guestData]);
 
   // Load user data from localStorage
   useEffect(() => {
@@ -49,12 +104,12 @@ const Dashboard = () => {
         allergies: preferences.intolerances || [],
         diet: preferences.diet || '',
         calorieSplit: bmiData.calorieSplit || preferences.calorieSplit || {
-          breakfast: 0,
-          lunch: 0,
-          dinner: 0,
-          snacks: 0
+          breakfast: isGuestMode ? 500 : 0,
+          lunch: isGuestMode ? 700 : 0,
+          dinner: isGuestMode ? 600 : 0,
+          snacks: isGuestMode ? 200 : 0
         },
-        dailyCalories: bmiData.dailyCalories || preferences.dailyCalories || 2000
+        dailyCalories: bmiData.dailyCalories || preferences.dailyCalories || (isGuestMode ? 2000 : 2000)
       };
 
       setUserData(newUserData);
@@ -67,7 +122,7 @@ const Dashboard = () => {
     loadUserData();
     window.addEventListener('storage', loadUserData);
     return () => window.removeEventListener('storage', loadUserData);
-  }, []);
+  }, [mealType, isGuestMode]);
 
   // Update calorie target when meal type changes
   useEffect(() => {
@@ -113,7 +168,7 @@ const Dashboard = () => {
       return;
     }
     try {
-      const res = await axios.get(`http://localhost:5000/api/spoonacular/ingredients?query=${query}`);
+      const res = await axios.get(`${API_BASE_URL}/api/spoonacular/ingredients?query=${query}`);
 
       const safeIngredients = res.data.filter(ingredient => {
         const ingredientName = ingredient.name.toLowerCase();
@@ -198,7 +253,7 @@ const Dashboard = () => {
       formData.append('image', blob, 'capture.jpg');
 
       // Send to backend for Google Vision processing
-      const response = await axios.post('http://localhost:5000/api/vision/detect-ingredients', formData, {
+      const response = await axios.post(`${API_BASE_URL}/api/vision/detect-ingredients`, formData, {
         headers: {
           'Content-Type': 'multipart/form-data'
         },
@@ -275,7 +330,7 @@ const Dashboard = () => {
 
       // --- First try Spoonacular API ---
       try { // Wrap Spoonacular call in its own try/catch for clearer fallback
-        const spoonacularRes = await axios.post('http://localhost:5000/api/spoonacular/generate-recipes', {
+        const spoonacularRes = await axios.post(`${API_BASE_URL}/api/spoonacular/generate-recipes`, {
           ingredients: selectedIngredients,
           mealType,
           // Convert 'non-vegetarian' to empty string for Spoonacular if it doesn't support it
@@ -312,7 +367,7 @@ const Dashboard = () => {
           (mealType && userData.calorieSplit[mealType] ? `${userData.calorieSplit[mealType]} calories for ${mealType}` : 'balanced')
       };
 
-      const geminiRes = await axios.post('http://localhost:5000/api/gemini/generate-recipe', geminiPromptData, { // Changed endpoint
+      const geminiRes = await axios.post(`${API_BASE_URL}/api/gemini/generate-recipe`, geminiPromptData, { // Changed endpoint
         timeout: 20000 // Increased timeout for generative model, as it can take longer
       });
 
@@ -415,24 +470,111 @@ const Dashboard = () => {
     console.log("STEPS",recipes?.[0]?.steps)
   },[recipes])
 
+  // Guest login prompt function
+  const promptLoginForAdvancedFeatures = (action) => {
+    if (isGuestMode) {
+      const shouldLogin = window.confirm(`To ${action}, please create an account. Would you like to sign up now?`);
+      if (shouldLogin) {
+        // Save current state for after login
+        const currentState = {
+          selectedIngredients,
+          recipes,
+          userData
+        };
+        localStorage.setItem('guestStateBeforeLogin', JSON.stringify(currentState));
+        navigate('/signup');
+      }
+      return false;
+    }
+    return true;
+  };
+
+  // Add to favorites
+  const addToFavorites = (recipe) => {
+    if (isGuestMode) {
+      const guestFavorites = JSON.parse(localStorage.getItem('guestFavorites')) || [];
+      const updatedFavorites = [...guestFavorites, recipe];
+      localStorage.setItem('guestFavorites', JSON.stringify(updatedFavorites));
+
+      // Update guest data
+      const updatedGuestData = {
+        ...guestData,
+        favorites: updatedFavorites
+      };
+      setGuestData(updatedGuestData);
+      localStorage.setItem('guestData', JSON.stringify(updatedGuestData));
+    } else {
+      const existingFavorites = JSON.parse(localStorage.getItem('userFavorites')) || [];
+      const updatedFavorites = [...existingFavorites, recipe];
+      localStorage.setItem('userFavorites', JSON.stringify(updatedFavorites));
+    }
+  };
+
+  // Order placement functions
+  const handleOrderClick = () => {
+    if (recipes.length === 0 || !recipes[currentRecipeIndex]) {
+      setError('Please generate a recipe first');
+      return;
+    }
+    setShowOrderModal(true);
+  };
+
+  const handleOrderPlaced = (orderData) => {
+    setOrderSuccessMessage(`Order placed successfully! Order ID: ${orderData.id || orderData._id}`);
+    setShowOrderModal(false);
+
+    // Clear success message after 5 seconds
+    setTimeout(() => {
+      setOrderSuccessMessage('');
+    }, 5000);
+  };
+
   // Navigation functions
-  const UserPreferencesPage = () => navigate("/UserProfile");
-  const handleLogout = () => navigate("/login");
+  const UserPreferencesPage = () => {
+    if (isGuestMode) {
+      promptLoginForAdvancedFeatures('access your profile');
+    } else {
+      navigate("/user-profile");
+    }
+  };
+
+  const handleLogout = () => {
+    if (isGuestMode) {
+      // For guests, clear guest data and return to login
+      localStorage.removeItem('guestMode');
+      localStorage.removeItem('guestData');
+      localStorage.removeItem('guestFavorites');
+      navigate("/login");
+    } else {
+      localStorage.removeItem('token');
+      localStorage.removeItem('bmiData');
+      localStorage.removeItem('userPreferences');
+      localStorage.removeItem('userFavorites');
+      navigate("/login");
+    }
+  };
 
   return (
     <div className="min-h-screen flex flex-col items-center px-4 py-8 font-sans"
-      style={{ backgroundImage: `url(${mainBg})`, backgroundSize: "cover" }}>
+      style={{ backgroundImage: `url(${mainBg})`, backgroundSize: "cover" }}
+      data-testid="myzaikya-dashboard">
+
+      {/* Back Button */}
+      <div className="w-full max-w-7xl mx-auto mb-4">
+        <BackButton />
+      </div>
 
       {/* Navigation Bar */}
       <div className="w-full max-w-7xl mx-auto mb-6">
         <div className="flex justify-between items-center py-4 px-6 rounded-xl shadow-2xl"
           style={{ backgroundImage: `url(${mainBg})`, backgroundSize: "cover" }}>
 
-          <Link to="/">
+          <Link to="/" data-testid="myzaikya-logo">
             <img
               src={zaikyafittext}
               alt="ZaikyaFi Text Logo"
               className="h-12 object-contain cursor-pointer"
+              data-testid="logo-image"
             />
           </Link>
 
@@ -441,14 +583,16 @@ const Dashboard = () => {
               onClick={UserPreferencesPage}
               className="text-gray-700 hover:text-orange-600 transition"
               title="User Profile"
+              data-testid="profile-button"
             >
               <UserCircle size={32} />
             </button>
             <button
               onClick={handleLogout}
               className="bg-[#2f2f2f] text-white px-6 py-1 text-lg rounded-full hover:bg-black transition font-medium"
+              data-testid="logout-button"
             >
-              Logout
+              {isGuestMode ? 'End Session' : 'Logout'}
             </button>
           </div>
         </div>
@@ -464,16 +608,27 @@ const Dashboard = () => {
           overflowY: 'hidden'
         }} className="relative z-10 flex flex-col px-10 py-8 h-full">
 
-          <div className="space-y-6 overflow-y-auto pr-2" style={{
-            scrollbarWidth: 'none',
-            msOverflowStyle: 'none',
-            '&::-webkit-scrollbar': {
-              display: 'none'
-            }
-          }}>
+          <div className="space-y-6 overflow-y-auto pr-2 scrollbar-hide">
             {/* Search Input */}
             <div>
               <label className="block text-lg font-semibold text-gray-700 mb-2">Search Ingredients</label>
+              {isGuestMode && (
+                <div className="mb-4 p-4 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl" data-testid="guest-notice">
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className="text-blue-600 text-lg">🎆</span>
+                    <h4 className="text-blue-800 font-semibold">Guest Mode Active</h4>
+                  </div>
+                  <p className="text-blue-700 text-sm mb-3">
+                    You're exploring MyZaikya! Your BMI and allergy data is saved locally for recipe generation.
+                  </p>
+                  <button
+                    onClick={() => navigate('/signup')}
+                    className="w-full bg-blue-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-600 transition"
+                  >
+                    Create Account to Save Data Permanently
+                  </button>
+                </div>
+              )}
 
               <div className="relative flex items-center">
                 {/* Camera Button */}
@@ -503,6 +658,7 @@ const Dashboard = () => {
                     fetchIngredients(query);
                   }}
                   className="w-full pl-12 pr-4 py-3 border border-gray-300 rounded-xl shadow-sm focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition text-lg"
+                  data-testid="ingredient-search-input"
                 />
               </div>
             </div>
@@ -728,18 +884,32 @@ const Dashboard = () => {
             )}
 
             {/* Error Message */}
-            {error && (
-              <div className="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 rounded-lg">
-                <p className="font-semibold">Error</p>
-                <p>{error}</p>
-                <button
-                  onClick={() => setError('')}
-                  className="mt-2 text-sm text-red-600 hover:text-red-800"
-                >
-                  Dismiss
-                </button>
-              </div>
-            )}
+      {error && (
+        <div className="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 rounded-lg">
+          <p className="font-semibold">Error</p>
+          <p>{error}</p>
+          <button
+            onClick={() => setError('')}
+            className="mt-2 text-sm text-red-600 hover:text-red-800"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
+      {/* Order Success Message */}
+      {orderSuccessMessage && (
+        <div className="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 rounded-lg">
+          <p className="font-semibold">Order Placed!</p>
+          <p>{orderSuccessMessage}</p>
+          <button
+            onClick={() => setOrderSuccessMessage('')}
+            className="mt-2 text-sm text-green-600 hover:text-green-800"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
 
             {/* Generate Recipes Button */}
             <button
@@ -749,6 +919,7 @@ const Dashboard = () => {
                 ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
                 : 'bg-gradient-to-r from-orange-400 to-orange-500 text-white hover:from-orange-500 hover:to-orange-600'
                 }`}
+              data-testid="generate-recipes-button"
             >
               {isLoading ? (
                 <span className="flex items-center justify-center">
@@ -830,6 +1001,14 @@ const Dashboard = () => {
                   </div>
                   <div className="flex space-x-3">
                     <button
+                      onClick={handleOrderClick}
+                      className="p-3 bg-orange-500 text-white rounded-xl hover:bg-orange-600 transition"
+                      title="Place order"
+                      data-testid="place-order-button"
+                    >
+                      <ShoppingCart size={20} />
+                    </button>
+                    <button
                       onClick={refreshRecipe}
                       className="p-3 bg-gray-100 rounded-xl hover:bg-gray-200"
                       title="Try another recipe"
@@ -839,13 +1018,12 @@ const Dashboard = () => {
                       </svg>
                     </button>
                     <button
-                      //onClick={addToFavorites}
+                      onClick={() => addToFavorites(recipes[currentRecipeIndex])}
                       className="p-3 bg-gray-100 rounded-xl hover:bg-gray-200"
                       title="Add to favorites"
+                      data-testid="add-to-favorites-button"
                     >
-                      <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-                      </svg>
+                      <Heart size={20} className="text-gray-600" />
                     </button>
                   </div>
                 </div>
@@ -927,6 +1105,7 @@ const Dashboard = () => {
                   </div>
                 </div>
               )}
+
             </motion.div>
           ) : (
             <div className="h-full flex flex-col items-center justify-center text-center p-8">
@@ -942,6 +1121,7 @@ const Dashboard = () => {
                 <button
                   onClick={startCamera}
                   className="flex items-center justify-center gap-2 px-4 py-2 bg-orange-100 text-orange-700 rounded-lg hover:bg-orange-200"
+                  data-testid="scan-ingredients-button"
                 >
                   <Camera size={18} />
                   Scan Ingredients
@@ -951,6 +1131,15 @@ const Dashboard = () => {
           )}
         </div>
       </div>
+
+      {/* Order Modal */}
+      {showOrderModal && recipes[currentRecipeIndex] && (
+        <OrderComponent
+          recipe={recipes[currentRecipeIndex]}
+          onClose={() => setShowOrderModal(false)}
+          onOrderPlaced={handleOrderPlaced}
+        />
+      )}
     </div>
   );
 };

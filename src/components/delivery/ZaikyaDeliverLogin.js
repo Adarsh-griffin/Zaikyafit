@@ -1,11 +1,12 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import zaikyafit from "../assests/zaikyafittext.png";
-import mainBg from "../assests/main-bg.png";
-import animation from "../assests/Animation - 1744640068591.gif";
-import bgimg2 from "../assests/bgimg2.jpg";
+import zaikyafit from "../../assests/zaikyafittext.png";
+import mainBg from "../../assests/main-bg.png";
+import animation from "../../assests/Animation - 1744640068591.gif";
+import bgimg2 from "../../assests/bgimg2.jpg";
+import BackButton from '../BackButton';
 
-export default function LoginPage() {
+export default function ZaikyaDeliverLogin() {
   const navigate = useNavigate();
   const [formData, setFormData] = useState({ email: "", password: "" });
 
@@ -16,41 +17,32 @@ export default function LoginPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    try {
-      const res = await fetch("http://localhost:5000/api/auth/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(formData),
-      });
 
-      const data = await res.json();
+    // Temporary login data for testing
+    const tempUsers = {
+      "rider@test.com": { password: "123456", name: "Raj Kumar", vehicle: "Bike" },
+      "deliver@test.com": { password: "123456", name: "Arjun Singh", vehicle: "Scooter" }
+    };
 
-      if (data.token) {
-        localStorage.setItem("token", data.token);
-
-        // Fetch profile if exists
-        if (data.hasProfileData) {
-          const profileRes = await fetch("http://localhost:5000/api/auth/profile", {
-            method: "GET",
-            headers: {
-              Authorization: `Bearer ${data.token}`,
-            },
-          });
-
-          const profileData = await profileRes.json();
-          localStorage.setItem("userProfile", JSON.stringify(profileData));
-          navigate("/dashboard");
-        } else {
-          navigate("/bmiepg1");
+    if (tempUsers[formData.email] && tempUsers[formData.email].password === formData.password) {
+      // Mock successful login
+      const userData = {
+        token: "mock-token-" + Date.now(),
+        user: {
+          id: "user123",
+          email: formData.email,
+          name: tempUsers[formData.email].name,
+          userType: "delivery_partner",
+          vehicle: tempUsers[formData.email].vehicle
         }
-      } else {
-        alert("Login failed: " + data.msg);
-      }
-    } catch (error) {
-      console.error("Login error:", error);
-      alert("Something went wrong. Please try again.");
+      };
+
+      localStorage.setItem("token", userData.token);
+      localStorage.setItem("userType", "delivery_partner");
+      localStorage.setItem("user", JSON.stringify(userData.user));
+      navigate("/zaikyadeliver");
+    } else {
+      alert("Invalid credentials. Try:\nEmail: rider@test.com or deliver@test.com\nPassword: 123456");
     }
   };
 
@@ -97,13 +89,42 @@ export default function LoginPage() {
           ></div>
         </div>
 
-        {/* Left Floating Images */}
+        {/* Left Side - Delivery Partner Branding */}
         <div className="relative z-10 flex items-center justify-center">
-          <div className="relative w-full h-[650px]"></div>
+          <div className="text-center p-8">
+            <div className="text-6xl mb-6">🏍️</div>
+            <h2 className="text-3xl font-bold text-white mb-4">ZaikyaDeliver</h2>
+            <p className="text-white text-lg opacity-90">
+              Join our delivery network, earn flexible income, and help connect food lovers with their favorite meals
+            </p>
+            <div className="mt-8 space-y-2 text-white opacity-80">
+              <div className="flex items-center justify-center gap-2">
+                <span>✓</span>
+                <span>Flexible Schedule</span>
+              </div>
+              <div className="flex items-center justify-center gap-2">
+                <span>✓</span>
+                <span>Instant Payments</span>
+              </div>
+              <div className="flex items-center justify-center gap-2">
+                <span>✓</span>
+                <span>Route Optimization</span>
+              </div>
+              <div className="flex items-center justify-center gap-2">
+                <span>✓</span>
+                <span>Performance Tracking</span>
+              </div>
+            </div>
+          </div>
         </div>
 
         {/* Right Content */}
         <div className="relative z-10 flex flex-col px-16 py-10 bg-[#fef3e7] h-full">
+          {/* Back Button */}
+          <div className="mb-4">
+            <BackButton />
+          </div>
+
           {/* Header */}
           <div className="flex justify-between items-center mb-6">
             <img
@@ -115,11 +136,11 @@ export default function LoginPage() {
             <div className="flex gap-10 text-base font-bold">
               <span
                 className="cursor-pointer py-3 text-lg hover:text-orange-500 transition"
-                onClick={() => navigate("/signup")}
+                onClick={() => navigate("/zaikyadeliver/signup")}
               >
                 Sign Up
               </span>
-              <button className="cursor-pointer py-3 text-lg hover:text-orange-500 transition">
+              <button className="cursor-pointer py-3 text-lg text-orange-500">
                 Login
               </button>
             </div>
@@ -127,27 +148,27 @@ export default function LoginPage() {
 
           {/* Main Heading + Input Form */}
           <div className="flex flex-col justify-center flex-1">
-            <h1 className="text-4xl md:text-5xl font-bold text-orange-500 mb-8">
-              Welcome Back!
+            <h1 className="text-4xl md:text-5xl font-bold text-orange-500 mb-4">
+              Ready to Deliver?
             </h1>
             <p className="text-gray-700 text-xl mb-8">
-              Enter your credentials to access your account.
+              Sign in to start earning and delivering happiness to customers.
             </p>
 
             {/* Login Form */}
             <form onSubmit={handleSubmit} className="space-y-6">
               <div className="flex flex-col gap-2">
                 <label htmlFor="email" className="text-lg font-semibold">
-                  Email
+                  Partner Email
                 </label>
                 <input
-                  type="text"
+                  type="email"
                   id="email"
                   name="email"
                   value={formData.email}
                   onChange={handleChange}
-                  placeholder="Enter your email"
-                  className="px-4 py-2 border border-orange-300 rounded-full"
+                  placeholder="Enter your delivery partner email"
+                  className="px-4 py-2 border border-orange-300 rounded-full focus:ring-2 focus:ring-orange-500 focus:border-transparent"
                   required
                 />
               </div>
@@ -163,7 +184,7 @@ export default function LoginPage() {
                   value={formData.password}
                   onChange={handleChange}
                   placeholder="Enter your password"
-                  className="px-4 py-2 border border-orange-300 rounded-full"
+                  className="px-4 py-2 border border-orange-300 rounded-full focus:ring-2 focus:ring-orange-500 focus:border-transparent"
                   required
                 />
               </div>
@@ -172,9 +193,21 @@ export default function LoginPage() {
                 type="submit"
                 className="bg-gradient-to-r from-orange-400 to-orange-500 text-white px-10 py-3 rounded-full shadow-md hover:from-orange-500 hover:to-orange-600 transition w-fit"
               >
-                Login
+                Start Delivering
               </button>
             </form>
+
+            <div className="mt-6">
+              <p className="text-gray-600">
+                Want to become a delivery partner?{" "}
+                <span
+                  onClick={() => navigate("/zaikyadeliver/signup")}
+                  className="text-orange-500 hover:text-orange-600 cursor-pointer font-semibold"
+                >
+                  Join our team
+                </span>
+              </p>
+            </div>
           </div>
         </div>
       </div>

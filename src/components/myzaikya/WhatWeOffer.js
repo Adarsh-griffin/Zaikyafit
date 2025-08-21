@@ -1,18 +1,17 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import zaikyafit from "../assests/zaikyafittext.png";
-
-
-import mainBg from "../assests/main-bg.png";
-import bgimg2 from "../assests/bgimg2.jpg";
-import offer1 from "../assests/offer1.png";
-import offer2 from "../assests/offer2.png";
-import offer3 from "../assests/offer3.png";
-import offer4 from "../assests/offer4.png";
-import offer5 from "../assests/offer5.png";
-import offer6 from "../assests/offer6.png";
-import animation from "../assests/Animation - 1744640068591.gif";
+import zaikyafit from "../../assests/zaikyafittext.png";
+import BackButton from '../BackButton';
+import mainBg from "../../assests/main-bg.png";
+import bgimg2 from "../../assests/bgimg2.jpg";
+import offer1 from "../../assests/offer1.png";
+import offer2 from "../../assests/offer2.png";
+import offer3 from "../../assests/offer3.png";
+import offer4 from "../../assests/offer4.png";
+import offer5 from "../../assests/offer5.png";
+import offer6 from "../../assests/offer6.png";
+import animation from "../../assests/Animation - 1744640068591.gif";
 
 export default function WhatWeOffer() {
   const navigate = useNavigate();
@@ -93,6 +92,11 @@ export default function WhatWeOffer() {
 
         {/* Right - Text Content */}
         <div className="relative z-10 flex flex-col px-16 py-10 bg-[#fef3e7] h-full overflow-y-auto">
+          {/* Back Button */}
+          <div className="mb-4">
+            <BackButton />
+          </div>
+
           {/* Header */}
           <div className="flex justify-between items-center mb-6">
            <img

@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import mainBg from "../assests/main-bg.png";
-import animation from "../assests/Animation - 1744640068591.gif";
-import bgimg2 from "../assests/bgimg2.jpg";
-import loadingGif from "../assests/Animation - 1744815724789.gif";
+import mainBg from "../../assests/main-bg.png";
+import animation from "../../assests/Animation - 1744640068591.gif";
+import bgimg2 from "../../assests/bgimg2.jpg";
+import loadingGif from "../../assests/Animation - 1744815724789.gif";
+import BackButton from '../BackButton';
 
 const SPOONACULAR_DIETS = [
   "non-vegetrian",
@@ -45,6 +46,13 @@ const COMMON_HEALTH_CONDITIONS = [
 
 export default function AllergiesPage() {
   const navigate = useNavigate();
+  const [isGuestMode, setIsGuestMode] = useState(false);
+
+  // Check if user is in guest mode
+  useEffect(() => {
+    const guestMode = localStorage.getItem('guestMode');
+    setIsGuestMode(guestMode === 'true');
+  }, []);
   const [allergyInput, setAllergyInput] = useState("");
   const [selectedAllergies, setSelectedAllergies] = useState([]);
   const [dietPreference, setDietPreference] = useState("");
@@ -236,13 +244,16 @@ export default function AllergiesPage() {
 
   return (
     <div
-      className="min-h-screen flex items-center justify-center px-4"
+      className="min-h-screen flex flex-col items-center justify-center px-4 py-8"
       style={{
         backgroundImage: `url(${mainBg})`,
         backgroundSize: "cover",
         backgroundPosition: "center",
       }}
     >
+      <div className="w-full max-w-7xl mx-auto mb-4">
+        <BackButton />
+      </div>
       <div
         className="w-full max-w-7xl mx-auto rounded-xl shadow-xl overflow-hidden grid md:grid-cols-2 relative h-auto md:h-[750px]"
         style={{
@@ -375,6 +386,17 @@ export default function AllergiesPage() {
             <h1 className="text-3xl md:text-4xl font-serif text-orange-500">
               Your Dietary Preferences
             </h1>
+            {isGuestMode && (
+              <div className="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                <div className="flex items-center gap-2 mb-2">
+                  <span className="text-blue-600">🎆</span>
+                  <span className="text-blue-800 font-semibold">Guest Mode - Final Step</span>
+                </div>
+                <p className="text-blue-700 text-sm">
+                  Set your dietary preferences to get personalized recipes. This data will be saved locally.
+                </p>
+              </div>
+            )}
           </div>
 
           <div 
@@ -554,7 +576,7 @@ export default function AllergiesPage() {
                   : "bg-gray-300 text-gray-500 cursor-not-allowed"
               }`}
             >
-              {showLoader ? "Processing..." : loading ? "Saving..." : "Save Preferences"}
+              {showLoader ? "Processing..." : loading ? "Saving..." : "Complete Setup & Continue"}
             </button>
           </div>
         </div>

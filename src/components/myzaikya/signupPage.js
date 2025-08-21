@@ -1,11 +1,10 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import zaikyafit from "../assests/zaikyafittext.png";
-
-
-import mainBg from "../assests/main-bg.png";
-import animation from "../assests/Animation - 1744640068591.gif";
-import bgimg2 from "../assests/bgimg2.jpg";
+import zaikyafit from "../../assests/zaikyafittext.png";
+import BackButton from '../BackButton';
+import mainBg from "../../assests/main-bg.png";
+import animation from "../../assests/Animation - 1744640068591.gif";
+import bgimg2 from "../../assests/bgimg2.jpg";
 
 export default function SignupPage() {
   const navigate = useNavigate();
@@ -35,7 +34,31 @@ export default function SignupPage() {
     });
     const data = await res.json();
     if (data.msg === "User created successfully") {
-      navigate("/bmiepg1"); // Redirect to BMI page after successful signup
+      // Check if user was in guest mode and preserve their data
+      const wasGuest = localStorage.getItem('guestMode') === 'true';
+      const guestBMI = localStorage.getItem('bmiData');
+      const guestPreferences = localStorage.getItem('userPreferences');
+      const guestFavorites = localStorage.getItem('guestFavorites');
+
+      // Remove guest mode flags
+      localStorage.removeItem('guestMode');
+      localStorage.removeItem('guestData');
+
+      if (wasGuest && guestBMI && guestPreferences) {
+        // User completed guest flow, transfer to user account
+        if (guestFavorites) {
+          localStorage.setItem('userFavorites', guestFavorites);
+          localStorage.removeItem('guestFavorites');
+        }
+        // Navigate to dashboard since they completed the flow as guest
+        navigate("/dashboard");
+      } else {
+        // Clear any incomplete data for fresh start
+        localStorage.removeItem('bmiData');
+        localStorage.removeItem('userPreferences');
+        // Start BMI flow for new users
+        navigate("/bmi-entry");
+      }
     } else {
       alert("Signup failed, please try again.");
     }
@@ -87,6 +110,11 @@ export default function SignupPage() {
 
         {/* Right Content */}
         <div className="relative z-10 flex flex-col px-16 py-10 bg-[#fef3e7] h-full">
+          {/* Back Button */}
+          <div className="mb-4">
+            <BackButton />
+          </div>
+
           {/* Header */}
           <div className="flex justify-between items-center mb-6">
            <img

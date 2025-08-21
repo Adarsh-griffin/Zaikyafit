@@ -1,13 +1,14 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-
-import mainBg from "../assests/main-bg.png";
-import animation from "../assests/Animation - 1744640068591.gif";
-import bgimg2 from "../assests/bgimg2.jpg";
-import loadingGif from "../assests/Animation - 1744815724789.gif";
+import BackButton from '../BackButton';
+import mainBg from "../../assests/main-bg.png";
+import animation from "../../assests/Animation - 1744640068591.gif";
+import bgimg2 from "../../assests/bgimg2.jpg";
+import loadingGif from "../../assests/Animation - 1744815724789.gif";
 
 export default function BmiEntryPage() {
   const navigate = useNavigate();
+  const [isGuestMode, setIsGuestMode] = useState(false);
  
   
 
@@ -23,6 +24,12 @@ export default function BmiEntryPage() {
   const [loading, setLoading] = useState(false);
   const [showLoader, setShowLoader] = useState(false);
   const [error, setError] = useState("");
+
+  // Check if user is in guest mode
+  useEffect(() => {
+    const guestMode = localStorage.getItem('guestMode');
+    setIsGuestMode(guestMode === 'true');
+  }, []);
 
   const WhatWeOffer = () => navigate("/what-we-offer");
   const Login = () => navigate("/login");
@@ -186,7 +193,7 @@ export default function BmiEntryPage() {
                 onClick={AllergyPage}
                 className="bg-gradient-to-r from-orange-400 to-orange-500 text-white px-6 py-3 rounded-full shadow-md hover:from-orange-500 hover:to-orange-600 transition"
               >
-                Get Recipes
+                Next: Set Preferences
               </button>
             </div>
           ) : (
@@ -200,6 +207,9 @@ export default function BmiEntryPage() {
         <div className="relative z-10 flex flex-col px-8 md:px-16 py-10 bg-[#fef3e7] max-h-screen overflow-hidden">
           {/* Sticky Top Bar */}
           <div className="sticky top-0 z-20 bg-[#fef3e7] py-4">
+            <div className="mb-4">
+              <BackButton />
+            </div>
             <div className="flex justify-between items-center mb-8">
               <div className="flex gap-4 md:gap-10 text-sm md:text-base font-bold flex-wrap">
                 <span
@@ -225,6 +235,17 @@ export default function BmiEntryPage() {
             <h1 className="text-3xl md:text-5xl font-bold text-orange-500">
               Enter Your Details to Calculate BMI
             </h1>
+            {isGuestMode && (
+              <div className="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                <div className="flex items-center gap-2 mb-2">
+                  <span className="text-blue-600">🎆</span>
+                  <span className="text-blue-800 font-semibold">Guest Mode</span>
+                </div>
+                <p className="text-blue-700 text-sm">
+                  Your BMI data will be saved locally and used for personalized recipe generation.
+                </p>
+              </div>
+            )}
           </div>
 
           {/* Scrollable Form */}
