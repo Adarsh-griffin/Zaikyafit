@@ -46,11 +46,14 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 const connectDB = async () => {
   try {
     await mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/zaikya');
-    console.log('MongoDB connected successfully');
+    console.log('✅ MongoDB connected successfully');
   } catch (err) {
-    console.error('MongoDB connection error:', err.message);
+    console.error('❌ MongoDB connection error:', err.message);
     console.log('⚠️  Running without database - some features may be limited');
-    console.log('💡 To fix: Install MongoDB or use a cloud database service');
+    console.log('💡 To enable full functionality:');
+    console.log('   1. Install MongoDB locally: https://www.mongodb.com/try/download/community');
+    console.log('   2. Or use MongoDB Atlas: https://www.mongodb.com/atlas');
+    console.log('   3. Or connect to existing MongoDB instance');
   }
 };
 
